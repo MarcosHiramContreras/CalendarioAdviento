@@ -277,15 +277,23 @@
 
   <!-- Barra superior limpia -->
   <div id="top-normal-bar" class="fixed top-3 inset-x-3 z-40 flex items-center justify-between gap-2 pointer-events-none">
-    <button onclick="openCouponsWalletModal()"
-      class="pointer-events-auto flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#3A0608]/90 hover:bg-[#520C0F] text-[#F6D37A] hover:text-white border border-[#F6D37A]/35 text-[11px] font-bold tracking-wide backdrop-blur-sm transition shadow-md">
-      <span>🎟️</span>
-      <span>Mis Cupones</span>
-      <span id="wallet-count-badge" class="px-1.5 py-0.2 rounded-full bg-[#B5191D] text-white text-[10px]">0</span>
-    </button>
+    <div class="flex items-center gap-1.5 pointer-events-auto">
+      <button type="button" onclick="openCouponsWalletModal()"
+        class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#3A0608]/90 hover:bg-[#520C0F] text-[#F6D37A] hover:text-white border border-[#F6D37A]/35 text-[11px] font-bold tracking-wide backdrop-blur-sm transition shadow-md cursor-pointer">
+        <span>🎟️</span>
+        <span>Mis Cupones</span>
+        <span id="wallet-count-badge" class="px-1.5 py-0.2 rounded-full bg-[#B5191D] text-white text-[10px]">0</span>
+      </button>
 
-    <button id="btn-supervisor" onclick="openSupervisorModal()" title="Modo Supervisor"
-      class="pointer-events-auto flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#3A0608]/90 hover:bg-[#520C0F] text-[#EFE6D8]/90 hover:text-white border border-[#EFE6D8]/30 text-[11px] font-semibold tracking-wide backdrop-blur-sm transition shadow-md">
+      <button type="button" onclick="openSnowmanGame()"
+        class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#EFE6D8]/95 hover:bg-white text-[#7E0B0E] border border-[#F6D37A] text-[11px] font-extrabold tracking-wide backdrop-blur-sm transition shadow-md cursor-pointer">
+        <span>⛄</span>
+        <span>Juegos</span>
+      </button>
+    </div>
+
+    <button type="button" id="btn-supervisor" onclick="openSupervisorModal()" title="Modo Supervisor"
+      class="pointer-events-auto flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#3A0608]/90 hover:bg-[#520C0F] text-[#EFE6D8]/90 hover:text-white border border-[#EFE6D8]/30 text-[11px] font-semibold tracking-wide backdrop-blur-sm transition shadow-md cursor-pointer">
       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
       </svg>
@@ -304,18 +312,18 @@
             Conectando...
           </span>
         </div>
-        <button onclick="logoutSupervisor()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[#EFE6D8] border border-[#EFE6D8]/20 text-[11px] font-semibold transition">
+        <button type="button" onclick="logoutSupervisor()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[#EFE6D8] border border-[#EFE6D8]/20 text-[11px] font-semibold transition">
           Salir ✕
         </button>
       </div>
       <div class="grid grid-cols-3 gap-1.5">
-        <button onclick="openCouponsWalletModal()" class="py-1.5 px-2 rounded-lg bg-[#3A0608] hover:bg-[#520C0F] text-[#F6D37A] border border-[#F6D37A]/30 font-bold text-[11px] text-center transition">
+        <button type="button" onclick="openCouponsWalletModal()" class="py-1.5 px-2 rounded-lg bg-[#3A0608] hover:bg-[#520C0F] text-[#F6D37A] border border-[#F6D37A]/30 font-bold text-[11px] text-center transition">
           🎟️ Ganados
         </button>
-        <button onclick="openAdminCouponsModal()" class="py-1.5 px-2 rounded-lg bg-[#D48817] hover:bg-[#b8730f] text-[#260506] font-extrabold text-[11px] text-center transition">
+        <button type="button" onclick="openAdminCouponsModal()" class="py-1.5 px-2 rounded-lg bg-[#D48817] hover:bg-[#b8730f] text-[#260506] font-extrabold text-[11px] text-center transition">
           ⚙️ Cupones
         </button>
-        <button onclick="openSettingsModal()" class="py-1.5 px-2 rounded-lg bg-[#9E1418] hover:bg-[#b8181d] text-white border border-[#EFE6D8]/30 font-bold text-[11px] text-center transition">
+        <button type="button" onclick="openSettingsModal()" class="py-1.5 px-2 rounded-lg bg-[#9E1418] hover:bg-[#b8181d] text-white border border-[#EFE6D8]/30 font-bold text-[11px] text-center transition">
           ✏️ Textos
         </button>
       </div>
@@ -350,7 +358,7 @@
   </header>
 
   <!-- Cuadrícula principal -->
-  <main class="relative z-10 max-w-[430px] mx-auto px-3.5 pb-24">
+  <main class="relative z-10 max-w-[430px] mx-auto px-3.5 pb-28">
     <div class="advent-board">
       <div id="calendar-grid" class="grid grid-cols-4 gap-2 auto-rows-[76px]"></div>
     </div>
@@ -366,12 +374,12 @@
   </main>
 
   <!-- HOMBRE DE NIEVE INTERACTIVO SALUDANDO EN UN LADO -->
-  <button id="snowman-launcher" onclick="openSnowmanGame()" title="¡Juega con el Hombre de Nieve y gana cupones!"
-    class="snowman-widget fixed bottom-3 right-3 z-40 flex flex-col items-center group focus:outline-none">
-    <span class="mb-0.5 px-2.5 py-1 rounded-full bg-[#EFE6D8] text-[#7E0B0E] text-[10px] font-black tracking-tight shadow-lg border border-[#F6D37A] group-hover:scale-105 transition whitespace-nowrap">
+  <button type="button" id="snowman-launcher" onclick="openSnowmanGame()" title="¡Juega con el Hombre de Nieve y gana cupones!"
+    class="snowman-widget fixed bottom-3 right-3 z-50 flex flex-col items-center group focus:outline-none cursor-pointer touch-manipulation select-none">
+    <span class="mb-0.5 px-2.5 py-1 rounded-full bg-[#EFE6D8] text-[#7E0B0E] text-[10px] font-black tracking-tight shadow-lg border border-[#F6D37A] group-hover:scale-105 transition whitespace-nowrap pointer-events-none">
       Juegos <span id="launcher-hearts-count">5❤️</span>
     </span>
-    <svg class="w-20 h-24 drop-shadow-[0_8px_14px_rgba(0,0,0,0.6)]" viewBox="0 0 100 115" fill="none">
+    <svg class="w-20 h-24 drop-shadow-[0_8px_14px_rgba(0,0,0,0.6)] pointer-events-none" viewBox="0 0 100 115" fill="none">
       <path d="M32 66 L12 52 M18 56 L12 46" stroke="#5C3A21" stroke-width="3.5" stroke-linecap="round"/>
       <g class="snowman-arm-wave">
         <path d="M68 66 L90 44 M82 52 L92 50 M84 50 L86 40" stroke="#5C3A21" stroke-width="3.5" stroke-linecap="round"/>
@@ -397,13 +405,13 @@
   </button>
 
   <!-- MODAL CENTRO DE MINIJUEGOS NAVIDEÑOS (3 JUEGOS DE 35s + 5 CORAZONES) -->
-  <div id="game-modal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-3">
+  <div id="game-modal" class="hidden fixed inset-0 z-[60] bg-black/90 backdrop-blur-md flex items-center justify-center p-3">
     <div class="modal-animate relative bg-[#3A0608] border-2 border-[#F6D37A]/50 rounded-3xl max-w-md w-full h-[88vh] max-h-[680px] flex flex-col overflow-hidden shadow-2xl">
       
       <!-- Header con selector de volver y corazones -->
       <div class="px-4 py-2.5 bg-[#260506] border-b border-[#F6D37A]/25 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2">
-          <button id="btn-back-arcade" onclick="showArcadeMenu()" class="hidden px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[#F6D37A] text-[11px] font-bold">
+          <button type="button" id="btn-back-arcade" onclick="showArcadeMenu()" class="hidden px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[#F6D37A] text-[11px] font-bold">
             ← Juegos
           </button>
           <div>
@@ -411,7 +419,7 @@
             <p id="arcade-goal-subtitle" class="text-[10px] text-[#EFE6D8]/75">Meta: <span id="game-target-label" class="font-bold text-[#F6D37A]">1000</span> pts (o 8 pares en Memorama)</p>
           </div>
         </div>
-        <button onclick="closeSnowmanGame()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-[#EFE6D8] font-bold text-lg flex items-center justify-center">×</button>
+        <button type="button" onclick="closeSnowmanGame()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-[#EFE6D8] font-bold text-lg flex items-center justify-center">×</button>
       </div>
 
       <!-- Barra de Corazones (Máx 5 cada 12h) -->
@@ -434,7 +442,7 @@
         </div>
 
         <!-- Juego 1: Lluvia de Regalos -->
-        <button onclick="selectMiniGame('rain')" class="w-full text-left p-3.5 rounded-2xl bg-gradient-to-r from-[#520C0F] to-[#3A0608] hover:from-[#691014] hover:to-[#4A080B] border border-[#F6D37A]/35 shadow-lg transition flex items-center gap-3.5 group">
+        <button type="button" onclick="selectMiniGame('rain')" class="w-full text-left p-3.5 rounded-2xl bg-gradient-to-r from-[#520C0F] to-[#3A0608] hover:from-[#691014] hover:to-[#4A080B] border border-[#F6D37A]/35 shadow-lg transition flex items-center gap-3.5 group">
           <div class="w-14 h-14 rounded-2xl bg-[#B5191D] border-2 border-[#F6D37A] flex items-center justify-center text-3xl shrink-0 group-hover:scale-105 transition">
             🎁
           </div>
@@ -450,7 +458,7 @@
         </button>
 
         <!-- Juego 2: Memorama Navideño -->
-        <button onclick="selectMiniGame('memory')" class="w-full text-left p-3.5 rounded-2xl bg-gradient-to-r from-[#520C0F] to-[#3A0608] hover:from-[#691014] hover:to-[#4A080B] border border-[#F6D37A]/35 shadow-lg transition flex items-center gap-3.5 group">
+        <button type="button" onclick="selectMiniGame('memory')" class="w-full text-left p-3.5 rounded-2xl bg-gradient-to-r from-[#520C0F] to-[#3A0608] hover:from-[#691014] hover:to-[#4A080B] border border-[#F6D37A]/35 shadow-lg transition flex items-center gap-3.5 group">
           <div class="w-14 h-14 rounded-2xl bg-[#EFE6D8] border-2 border-[#B5191D] flex items-center justify-center text-3xl shrink-0 group-hover:scale-105 transition">
             🃏
           </div>
@@ -466,7 +474,7 @@
         </button>
 
         <!-- Juego 3: Trineo de Santa -->
-        <button onclick="selectMiniGame('sleigh')" class="w-full text-left p-3.5 rounded-2xl bg-gradient-to-r from-[#520C0F] to-[#3A0608] hover:from-[#691014] hover:to-[#4A080B] border border-[#F6D37A]/35 shadow-lg transition flex items-center gap-3.5 group">
+        <button type="button" onclick="selectMiniGame('sleigh')" class="w-full text-left p-3.5 rounded-2xl bg-gradient-to-r from-[#520C0F] to-[#3A0608] hover:from-[#691014] hover:to-[#4A080B] border border-[#F6D37A]/35 shadow-lg transition flex items-center gap-3.5 group">
           <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#F6D37A] to-[#D48817] border-2 border-white flex items-center justify-center text-3xl shrink-0 group-hover:scale-105 transition">
             🛷
           </div>
@@ -521,7 +529,7 @@
               ❤️ Ya usaste tus 5 corazones de las últimas 12 horas. ¡Puedes jugar por diversión, o esperar a que se regenere un corazón para ganar otro cupón!
             </div>
 
-            <button onclick="launchSelectedMiniGame()" class="w-full max-w-xs py-3 rounded-2xl bg-[#EFE6D8] hover:bg-white text-[#7E0B0E] font-extrabold text-sm shadow-xl transition transform active:scale-95">
+            <button type="button" onclick="launchSelectedMiniGame()" class="w-full max-w-xs py-3 rounded-2xl bg-[#EFE6D8] hover:bg-white text-[#7E0B0E] font-extrabold text-sm shadow-xl transition transform active:scale-95">
               ¡Empezar (35s)!
             </button>
           </div>
@@ -545,10 +553,10 @@
             <p id="gameover-retry-msg" class="hidden text-xs text-[#EFE6D8]/85 mb-4 max-w-xs leading-relaxed"></p>
 
             <div class="flex gap-2 w-full max-w-xs">
-              <button onclick="showArcadeMenu()" class="flex-1 py-2.5 rounded-xl bg-white/10 text-[#EFE6D8] font-bold text-xs">
+              <button type="button" onclick="showArcadeMenu()" class="flex-1 py-2.5 rounded-xl bg-white/10 text-[#EFE6D8] font-bold text-xs">
                 Otros juegos
               </button>
-              <button onclick="launchSelectedMiniGame()" class="flex-1 py-2.5 rounded-xl bg-[#EFE6D8] text-[#7E0B0E] font-extrabold text-xs">
+              <button type="button" onclick="launchSelectedMiniGame()" class="flex-1 py-2.5 rounded-xl bg-[#EFE6D8] text-[#7E0B0E] font-extrabold text-xs">
                 Jugar otra vez
               </button>
             </div>
@@ -593,7 +601,7 @@
           <h3 class="font-festive text-lg font-black text-[#F6D37A]">🎟️ Tus Cupones Ganados</h3>
           <p class="text-[11px] text-[#EFE6D8]/75">Cada cupón es válido para canjearse 1 sola vez</p>
         </div>
-        <button onclick="closeCouponsWalletModal()" class="text-[#EFE6D8]/70 hover:text-white text-2xl leading-none">×</button>
+        <button type="button" onclick="closeCouponsWalletModal()" class="text-[#EFE6D8]/70 hover:text-white text-2xl leading-none">×</button>
       </div>
 
       <!-- Contador de progreso de colección (Ej: 3 de 50) -->
@@ -601,7 +609,7 @@
 
       <div id="wallet-list" class="flex-1 overflow-y-auto space-y-2.5 pr-1"></div>
 
-      <button onclick="closeCouponsWalletModal()" class="mt-4 w-full py-2.5 rounded-xl bg-[#EFE6D8] text-[#7E0B0E] font-extrabold text-xs">
+      <button type="button" onclick="closeCouponsWalletModal()" class="mt-4 w-full py-2.5 rounded-xl bg-[#EFE6D8] text-[#7E0B0E] font-extrabold text-xs">
         Cerrar
       </button>
     </div>
@@ -612,7 +620,7 @@
     <div class="modal-animate bg-[#360608] border border-[#F6D37A]/40 rounded-2xl max-w-md w-full p-5 shadow-2xl max-h-[90vh] flex flex-col">
       <div class="flex justify-between items-center pb-3 mb-3 border-b border-[#EFE6D8]/20">
         <h3 class="text-base font-bold text-[#F6D37A]">🎟️ Editar Cupones (1 uso c/u)</h3>
-        <button onclick="closeAdminCouponsModal()" class="text-[#EFE6D8]/70 hover:text-white text-xl">×</button>
+        <button type="button" onclick="closeAdminCouponsModal()" class="text-[#EFE6D8]/70 hover:text-white text-xl">×</button>
       </div>
 
       <div class="mb-3">
@@ -627,7 +635,7 @@
           class="w-full rounded-lg bg-[#360608] border border-[#EFE6D8]/25 px-3 py-1.5 text-xs text-[#EFE6D8]" />
         <input id="new-coupon-desc" type="text" placeholder="Detalle (Ej. Válido cualquier fin de semana)"
           class="w-full rounded-lg bg-[#360608] border border-[#EFE6D8]/25 px-3 py-1.5 text-xs text-[#EFE6D8]" />
-        <button onclick="addNewCoupon()" class="w-full py-2 rounded-lg bg-[#D48817] hover:bg-[#b8730f] text-[#260506] font-extrabold text-xs">
+        <button type="button" onclick="addNewCoupon()" class="w-full py-2 rounded-lg bg-[#D48817] hover:bg-[#b8730f] text-[#260506] font-extrabold text-xs">
           + Añadir Cupón a la Lista
         </button>
       </div>
@@ -635,8 +643,8 @@
       <div id="admin-coupons-list" class="flex-1 overflow-y-auto space-y-2 pr-1 mb-3"></div>
 
       <div class="flex gap-2">
-        <button onclick="closeAdminCouponsModal()" class="flex-1 py-2.5 rounded-xl bg-black/40 text-[#EFE6D8]/80 font-semibold text-xs">Cerrar</button>
-        <button onclick="saveCouponsConfig()" class="flex-1 py-2.5 rounded-xl bg-[#EFE6D8] hover:bg-white text-[#7E0B0E] font-extrabold text-xs">Guardar Todo</button>
+        <button type="button" onclick="closeAdminCouponsModal()" class="flex-1 py-2.5 rounded-xl bg-black/40 text-[#EFE6D8]/80 font-semibold text-xs">Cerrar</button>
+        <button type="button" onclick="saveCouponsConfig()" class="flex-1 py-2.5 rounded-xl bg-[#EFE6D8] hover:bg-white text-[#7E0B0E] font-extrabold text-xs">Guardar Todo</button>
       </div>
     </div>
   </div>
@@ -669,7 +677,7 @@
           <span id="view-day-badge" class="px-2.5 py-0.5 rounded-full bg-[#B5191D] text-white text-xs font-bold border border-[#F6D37A]/40">Día 1</span>
           <span class="text-xs text-[#F6D37A] font-semibold tracking-wider uppercase">Diciembre</span>
         </div>
-        <button onclick="closeViewModal()" class="text-[#EFE6D8]/70 hover:text-white text-xl leading-none px-1">×</button>
+        <button type="button" onclick="closeViewModal()" class="text-[#EFE6D8]/70 hover:text-white text-xl leading-none px-1">×</button>
       </div>
       <div class="p-5">
         <div id="view-image-wrapper" class="mb-4 rounded-xl overflow-hidden bg-[#260506] border border-[#F6D37A]/25 flex items-center justify-center min-h-[220px] max-h-[380px] shadow-inner">
@@ -682,7 +690,7 @@
         <p id="view-message" class="text-sm sm:text-base leading-relaxed text-center font-medium text-[#EFE6D8] whitespace-pre-line bg-[#360608]/75 p-4 rounded-xl border border-[#F6D37A]/20"></p>
       </div>
       <div class="px-5 pb-4 text-center">
-        <button onclick="closeViewModal()" class="w-full py-2.5 rounded-xl bg-[#EFE6D8] text-[#7E0B0E] font-extrabold text-sm hover:bg-white transition shadow-md">
+        <button type="button" onclick="closeViewModal()" class="w-full py-2.5 rounded-xl bg-[#EFE6D8] text-[#7E0B0E] font-extrabold text-sm hover:bg-white transition shadow-md">
           Cerrar sorpresa ♥
         </button>
       </div>
@@ -695,7 +703,7 @@
       <div class="w-12 h-12 rounded-full bg-[#360608] border border-[#F6D37A]/40 flex items-center justify-center mx-auto mb-3 text-xl">🔒</div>
       <h3 class="text-lg font-bold text-[#F6D37A] mb-1">¡Todavía no es momento!</h3>
       <p id="locked-text" class="text-xs sm:text-sm text-[#EFE6D8]/90 mb-5 leading-relaxed"></p>
-      <button onclick="closeLockedModal()" class="px-6 py-2 rounded-xl bg-[#B5191D] hover:bg-[#9E1418] text-white font-bold text-xs uppercase tracking-wider transition">
+      <button type="button" onclick="closeLockedModal()" class="px-6 py-2 rounded-xl bg-[#B5191D] hover:bg-[#9E1418] text-white font-bold text-xs uppercase tracking-wider transition">
         Entendido
       </button>
     </div>
@@ -706,13 +714,13 @@
     <div class="modal-animate bg-[#360608] border border-[#EFE6D8]/40 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
       <div class="flex justify-between items-center mb-4">
         <h3 class="text-base font-bold text-[#EFE6D8]">Acceso Supervisor</h3>
-        <button onclick="closeSupervisorModal()" class="text-[#EFE6D8]/70 hover:text-white text-xl">×</button>
+        <button type="button" onclick="closeSupervisorModal()" class="text-[#EFE6D8]/70 hover:text-white text-xl">×</button>
       </div>
       <p id="pin-prompt-desc" class="text-xs text-[#EFE6D8]/85 mb-4 leading-relaxed"></p>
       <input id="pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••"
         class="w-full text-center text-2xl tracking-[0.5em] py-3 rounded-xl bg-[#220405] border border-[#EFE6D8]/40 text-[#EFE6D8] font-bold focus:outline-none focus:border-[#EFE6D8] mb-3" />
       <p id="pin-error" class="hidden text-xs text-red-300 text-center mb-3"></p>
-      <button onclick="submitSupervisorPin()" class="w-full py-2.5 rounded-xl bg-[#EFE6D8] hover:bg-white text-[#7E0B0E] font-extrabold text-sm transition">
+      <button type="button" onclick="submitSupervisorPin()" class="w-full py-2.5 rounded-xl bg-[#EFE6D8] hover:bg-white text-[#7E0B0E] font-extrabold text-sm transition">
         Entrar al Panel
       </button>
     </div>
@@ -723,7 +731,7 @@
     <div class="modal-animate bg-[#360608] border border-[#EFE6D8]/40 rounded-2xl max-w-md w-full p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex justify-between items-center pb-3 mb-4 border-b border-[#EFE6D8]/20">
         <h3 id="edit-day-title" class="text-base font-bold text-[#EFE6D8]">Editar Día 1 de Diciembre</h3>
-        <button onclick="closeEditDayModal()" class="text-[#EFE6D8]/70 hover:text-white text-xl">×</button>
+        <button type="button" onclick="closeEditDayModal()" class="text-[#EFE6D8]/70 hover:text-white text-xl">×</button>
       </div>
 
       <div class="mb-4">
@@ -753,8 +761,8 @@
       </div>
 
       <div class="flex gap-2">
-        <button onclick="closeEditDayModal()" class="flex-1 py-2.5 rounded-xl bg-black/40 text-[#EFE6D8]/80 font-semibold text-xs">Cancelar</button>
-        <button id="btn-save-day" onclick="saveDayData()" class="flex-1 py-2.5 rounded-xl bg-[#EFE6D8] hover:bg-white text-[#7E0B0E] font-extrabold text-xs">Guardar Día</button>
+        <button type="button" onclick="closeEditDayModal()" class="flex-1 py-2.5 rounded-xl bg-black/40 text-[#EFE6D8]/80 font-semibold text-xs">Cancelar</button>
+        <button type="button" id="btn-save-day" onclick="saveDayData()" class="flex-1 py-2.5 rounded-xl bg-[#EFE6D8] hover:bg-white text-[#7E0B0E] font-extrabold text-xs">Guardar Día</button>
       </div>
     </div>
   </div>
@@ -764,7 +772,7 @@
     <div class="modal-animate bg-[#360608] border border-[#EFE6D8]/40 rounded-2xl max-w-md w-full p-5 shadow-2xl">
       <div class="flex justify-between items-center pb-3 mb-4 border-b border-[#EFE6D8]/20">
         <h3 class="text-base font-bold text-[#EFE6D8]">Ajustes del Calendario</h3>
-        <button onclick="closeSettingsModal()" class="text-[#EFE6D8]/70 hover:text-white text-xl">×</button>
+        <button type="button" onclick="closeSettingsModal()" class="text-[#EFE6D8]/70 hover:text-white text-xl">×</button>
       </div>
 
       <div class="space-y-3 text-xs">
@@ -790,8 +798,8 @@
       </div>
 
       <div class="flex gap-2 mt-5">
-        <button onclick="closeSettingsModal()" class="flex-1 py-2.5 rounded-xl bg-black/40 text-[#EFE6D8]/80 font-semibold text-xs">Cancelar</button>
-        <button onclick="saveSettings()" class="flex-1 py-2.5 rounded-xl bg-[#EFE6D8] hover:bg-white text-[#7E0B0E] font-extrabold text-xs">Guardar Cambios</button>
+        <button type="button" onclick="closeSettingsModal()" class="flex-1 py-2.5 rounded-xl bg-black/40 text-[#EFE6D8]/80 font-semibold text-xs">Cancelar</button>
+        <button type="button" onclick="saveSettings()" class="flex-1 py-2.5 rounded-xl bg-[#EFE6D8] hover:bg-white text-[#7E0B0E] font-extrabold text-xs">Guardar Cambios</button>
       </div>
     </div>
   </div>
@@ -833,6 +841,24 @@
       { id: "c2", title: "Vale por una cita sorpresa 🎬", desc: "Yo me encargo de todo el plan." },
       { id: "c3", title: "Vale por un masaje relajante 💆‍♀️", desc: "Sin límite de tiempo cuando estés cansada." }
     ];
+
+    function safeParseArray(key) {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(key) || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function safeParseObject(key) {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(key) || "{}");
+        return (parsed && typeof parsed === "object" && !Array.isArray(parsed)) ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
 
     // =========================================================================
     // DECORACIONES Y DISEÑO DEL CALENDARIO
@@ -950,9 +976,9 @@
       days: {}
     };
 
-    let openedDays = JSON.parse(localStorage.getItem(OPENED_KEY) || "{}");
-    let wonCoupons = JSON.parse(localStorage.getItem(WON_COUPONS_KEY) || "[]");
-    let heartConsumedTimestamps = JSON.parse(localStorage.getItem(HEARTS_USED_KEY) || "[]");
+    let openedDays = safeParseObject(OPENED_KEY);
+    let wonCoupons = safeParseArray(WON_COUPONS_KEY);
+    let heartConsumedTimestamps = safeParseArray(HEARTS_USED_KEY);
 
     let isSupervisor = false;
     let currentEditingDay = null;
@@ -986,11 +1012,17 @@
     // SISTEMA DE 5 CORAZONES (REGENERACIÓN CADA 12 HORAS)
     // =========================================================================
     function pruneExpiredHearts() {
+      if (!Array.isArray(heartConsumedTimestamps)) {
+        heartConsumedTimestamps = [];
+      }
       const now = Date.now();
-      const valid = heartConsumedTimestamps.filter(ts => (now - ts) < HEART_REGEN_MS);
+      const valid = heartConsumedTimestamps
+        .map(ts => Number(ts))
+        .filter(ts => !isNaN(ts) && ts > 0 && (now - ts) < HEART_REGEN_MS);
+
       if (valid.length !== heartConsumedTimestamps.length) {
         heartConsumedTimestamps = valid;
-        localStorage.setItem(HEARTS_USED_KEY, JSON.stringify(heartConsumedTimestamps));
+        try { localStorage.setItem(HEARTS_USED_KEY, JSON.stringify(heartConsumedTimestamps)); } catch (e) {}
       }
       return valid;
     }
@@ -1004,7 +1036,7 @@
       pruneExpiredHearts();
       if (heartConsumedTimestamps.length < MAX_HEARTS) {
         heartConsumedTimestamps.push(Date.now());
-        localStorage.setItem(HEARTS_USED_KEY, JSON.stringify(heartConsumedTimestamps));
+        try { localStorage.setItem(HEARTS_USED_KEY, JSON.stringify(heartConsumedTimestamps)); } catch (e) {}
         if (cloudEnabled && db) {
           try {
             await db.collection("adviento_config").doc("general").set({
@@ -1025,38 +1057,42 @@
     }
 
     function updateHeartsUI() {
-      const activeUsed = pruneExpiredHearts();
-      const available = Math.max(0, MAX_HEARTS - activeUsed.length);
+      try {
+        const activeUsed = pruneExpiredHearts();
+        const available = Math.max(0, MAX_HEARTS - activeUsed.length);
 
-      const launcherCount = document.getElementById("launcher-hearts-count");
-      if (launcherCount) launcherCount.textContent = `${available}❤️`;
+        const launcherCount = document.getElementById("launcher-hearts-count");
+        if (launcherCount) launcherCount.textContent = `${available}❤️`;
 
-      const row = document.getElementById("hearts-visual-row");
-      if (row) {
-        let html = "";
-        for (let i = 0; i < MAX_HEARTS; i++) {
-          html += i < available
-            ? `<span class="text-sm drop-shadow">❤️</span>`
-            : `<span class="text-sm opacity-30 grayscale">🤍</span>`;
+        const row = document.getElementById("hearts-visual-row");
+        if (row) {
+          let html = "";
+          for (let i = 0; i < MAX_HEARTS; i++) {
+            html += i < available
+              ? `<span class="text-sm drop-shadow">❤️</span>`
+              : `<span class="text-sm opacity-30 grayscale">🤍</span>`;
+          }
+          row.innerHTML = html;
         }
-        row.innerHTML = html;
-      }
 
-      const timerLabel = document.getElementById("hearts-regen-timer");
-      if (timerLabel) {
-        if (available >= MAX_HEARTS) {
-          timerLabel.textContent = `${MAX_HEARTS}/${MAX_HEARTS} corazones listos`;
-        } else {
-          const oldestTs = Math.min(...activeUsed);
-          const remainingMs = HEART_REGEN_MS - (Date.now() - oldestTs);
-          timerLabel.textContent = `Siguiente ❤️ en ${formatDuration(remainingMs)}`;
+        const timerLabel = document.getElementById("hearts-regen-timer");
+        if (timerLabel) {
+          if (available >= MAX_HEARTS) {
+            timerLabel.textContent = `${MAX_HEARTS}/${MAX_HEARTS} corazones listos`;
+          } else {
+            const oldestTs = Math.min(...activeUsed);
+            const remainingMs = HEART_REGEN_MS - (Date.now() - oldestTs);
+            timerLabel.textContent = `Siguiente ❤️ en ${formatDuration(remainingMs)}`;
+          }
         }
-      }
 
-      const warnBox = document.getElementById("no-hearts-warning");
-      if (warnBox) {
-        if (available <= 0) warnBox.classList.remove("hidden");
-        else warnBox.classList.add("hidden");
+        const warnBox = document.getElementById("no-hearts-warning");
+        if (warnBox) {
+          if (available <= 0) warnBox.classList.remove("hidden");
+          else warnBox.classList.add("hidden");
+        }
+      } catch (err) {
+        console.error("Error actualizando corazones:", err);
       }
     }
 
@@ -1469,13 +1505,22 @@
     // CENTRO DE 3 MINIJUEGOS NAVIDEÑOS (35 SEGUNDOS + VELOCIDAD AUMENTADA)
     // =========================================================================
     function openSnowmanGame() {
-      const target = appState.couponTargetPoints || 1000;
-      document.getElementById("game-target-label").textContent = target;
-      document.getElementById("menu-target-pts-rain").textContent = target;
-      document.getElementById("menu-target-pts-sleigh").textContent = target;
-      updateHeartsUI();
-      showArcadeMenu();
-      document.getElementById("game-modal").classList.remove("hidden");
+      const gameModal = document.getElementById("game-modal");
+      if (gameModal) gameModal.classList.remove("hidden");
+
+      try {
+        const target = appState.couponTargetPoints || 1000;
+        const labelEl = document.getElementById("game-target-label");
+        const rainEl = document.getElementById("menu-target-pts-rain");
+        const sleighEl = document.getElementById("menu-target-pts-sleigh");
+        if (labelEl) labelEl.textContent = target;
+        if (rainEl) rainEl.textContent = target;
+        if (sleighEl) sleighEl.textContent = target;
+        updateHeartsUI();
+        showArcadeMenu();
+      } catch (e) {
+        console.error("Error al iniciar sección de minijuegos:", e);
+      }
     }
 
     function closeSnowmanGame() {
@@ -2096,7 +2141,7 @@
                 ${isUsed && c.redeemedAt ? `<p class="text-[10px] text-emerald-300/80 mt-1 font-semibold">Canjeado el ${c.redeemedAt}</p>` : ""}
               </div>
               ${!isUsed ? `
-                <button onclick="markCouponRedeemed(${idx})" class="shrink-0 px-3 py-1.5 rounded-xl bg-[#7E0B0E] text-[#EFE6D8] text-[10px] font-bold hover:bg-[#520C0F] shadow">
+                <button type="button" onclick="markCouponRedeemed(${idx})" class="shrink-0 px-3 py-1.5 rounded-xl bg-[#7E0B0E] text-[#EFE6D8] text-[10px] font-bold hover:bg-[#520C0F] shadow">
                   Canjear
                 </button>
               ` : `
@@ -2166,7 +2211,7 @@
             </div>
             <p class="text-[11px] text-[#EFE6D8]/70 truncate">${c.desc || ""}</p>
           </div>
-          <button onclick="deleteAdminCoupon(${idx})" class="shrink-0 px-2 py-1 rounded-lg bg-red-950 text-red-300 border border-red-500/30 text-[10px] font-bold">
+          <button type="button" onclick="deleteAdminCoupon(${idx})" class="shrink-0 px-2 py-1 rounded-lg bg-red-950 text-red-300 border border-red-500/30 text-[10px] font-bold">
             Borrar
           </button>
         `;
