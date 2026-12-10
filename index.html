@@ -316,14 +316,17 @@
           Salir ✕
         </button>
       </div>
-      <div class="grid grid-cols-3 gap-1.5">
-        <button type="button" onclick="openCouponsWalletModal()" class="py-1.5 px-2 rounded-lg bg-[#3A0608] hover:bg-[#520C0F] text-[#F6D37A] border border-[#F6D37A]/30 font-bold text-[11px] text-center transition">
+      <div class="grid grid-cols-4 gap-1.5">
+        <button type="button" onclick="openCouponsWalletModal()" class="py-1.5 px-1.5 rounded-lg bg-[#3A0608] hover:bg-[#520C0F] text-[#F6D37A] border border-[#F6D37A]/30 font-bold text-[10.5px] text-center transition">
           🎟️ Ganados
         </button>
-        <button type="button" onclick="openAdminCouponsModal()" class="py-1.5 px-2 rounded-lg bg-[#D48817] hover:bg-[#b8730f] text-[#260506] font-extrabold text-[11px] text-center transition">
+        <button type="button" onclick="openAdminCouponsModal()" class="py-1.5 px-1.5 rounded-lg bg-[#D48817] hover:bg-[#b8730f] text-[#260506] font-extrabold text-[10.5px] text-center transition">
           ⚙️ Cupones
         </button>
-        <button type="button" onclick="openSettingsModal()" class="py-1.5 px-2 rounded-lg bg-[#9E1418] hover:bg-[#b8181d] text-white border border-[#EFE6D8]/30 font-bold text-[11px] text-center transition">
+        <button type="button" onclick="resetHeartsFromSupervisor()" class="py-1.5 px-1.5 rounded-lg bg-rose-900 hover:bg-rose-800 text-white border border-rose-400/35 font-extrabold text-[10.5px] text-center transition">
+          ❤️ Reiniciar
+        </button>
+        <button type="button" onclick="openSettingsModal()" class="py-1.5 px-1.5 rounded-lg bg-[#9E1418] hover:bg-[#b8181d] text-white border border-[#EFE6D8]/30 font-bold text-[10.5px] text-center transition">
           ✏️ Textos
         </button>
       </div>
@@ -621,6 +624,17 @@
       <div class="flex justify-between items-center pb-3 mb-3 border-b border-[#EFE6D8]/20">
         <h3 class="text-base font-bold text-[#F6D37A]">🎟️ Editar Cupones (1 uso c/u)</h3>
         <button type="button" onclick="closeAdminCouponsModal()" class="text-[#EFE6D8]/70 hover:text-white text-xl">×</button>
+      </div>
+
+      <!-- Control rápido de corazones dentro de Supervisor -->
+      <div class="mb-3 p-2.5 rounded-xl bg-[#220405] border border-rose-400/30 flex items-center justify-between gap-2">
+        <div>
+          <p class="text-[11px] font-bold text-[#EFE6D8]">Corazones de juego: <span id="admin-hearts-status" class="text-[#F6D37A]">5/5 ❤️</span></p>
+          <p class="text-[10px] text-[#EFE6D8]/60">Restaura los 5 intentos al instante</p>
+        </div>
+        <button type="button" onclick="resetHeartsFromSupervisor()" class="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-600 text-white font-extrabold text-[11px] shrink-0 transition">
+          ❤️ Reiniciar
+        </button>
       </div>
 
       <div class="mb-3">
@@ -1009,7 +1023,7 @@
     let sleighItems = [];
 
     // =========================================================================
-    // SISTEMA DE 5 CORAZONES (REGENERACIÓN CADA 12 HORAS)
+    // SISTEMA DE 5 CORAZONES (REGENERACIÓN CADA 12 HORAS + REINICIO SUPERVISOR)
     // =========================================================================
     function pruneExpiredHearts() {
       if (!Array.isArray(heartConsumedTimestamps)) {
@@ -1046,6 +1060,24 @@
       updateHeartsUI();
     }
 
+    async function resetHeartsFromSupervisor() {
+      if (!confirm("¿Reiniciar los corazones a 5/5 ahora mismo?")) return;
+      heartConsumedTimestamps = [];
+      try { localStorage.setItem(HEARTS_USED_KEY, JSON.stringify([])); } catch (e) {}
+      updateHeartsUI();
+
+      if (cloudEnabled && db) {
+        try {
+          await db.collection("adviento_config").doc("general").set({
+            heartConsumedTimestamps: []
+          }, { merge: true });
+        } catch (e) {
+          console.error("Error reiniciando corazones en nube:", e);
+        }
+      }
+      alert("¡Corazones reiniciados a 5/5 ❤️!");
+    }
+
     function formatDuration(ms) {
       const totalSec = Math.max(0, Math.ceil(ms / 1000));
       const h = Math.floor(totalSec / 3600);
@@ -1061,6 +1093,9 @@
 
         const launcherCount = document.getElementById("launcher-hearts-count");
         if (launcherCount) launcherCount.textContent = `${available}❤️`;
+
+        const adminHeartsStatus = document.getElementById("admin-hearts-status");
+        if (adminHeartsStatus) adminHeartsStatus.textContent = `${available}/${MAX_HEARTS} ❤️`;
 
         const row = document.getElementById("hearts-visual-row");
         if (row) {
@@ -1216,11 +1251,8 @@
               updateWalletBadge();
             }
             if (Array.isArray(data.heartConsumedTimestamps)) {
-              const localHearts = safeParseArray(HEARTS_USED_KEY);
-              if (data.heartConsumedTimestamps.length >= localHearts.length) {
-                heartConsumedTimestamps = data.heartConsumedTimestamps;
-                try { localStorage.setItem(HEARTS_USED_KEY, JSON.stringify(heartConsumedTimestamps)); } catch (e) {}
-              }
+              heartConsumedTimestamps = data.heartConsumedTimestamps;
+              try { localStorage.setItem(HEARTS_USED_KEY, JSON.stringify(heartConsumedTimestamps)); } catch (e) {}
               updateHeartsUI();
             }
             saveLocalCache();
@@ -2185,6 +2217,7 @@
 
     function openAdminCouponsModal() {
       document.getElementById("admin-coupon-target").value = appState.couponTargetPoints || 1000;
+      updateHeartsUI();
       renderAdminCouponsList();
       document.getElementById("admin-coupons-modal").classList.remove("hidden");
     }
@@ -2306,6 +2339,7 @@
       closeSupervisorModal();
       document.getElementById("top-normal-bar").classList.add("hidden");
       document.getElementById("admin-toolbar").classList.remove("hidden");
+      updateHeartsUI();
       renderAll();
     }
 
