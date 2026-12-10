@@ -254,6 +254,15 @@
       animation: scoreFloatUp 0.75s ease-out forwards;
       z-index: 40;
     }
+
+    /* Ecualizador suave para el botón de música */
+    @keyframes eqBar {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-playing span:nth-child(1) { animation: eqBar 0.9s ease-in-out infinite; }
+    .eq-playing span:nth-child(2) { animation: eqBar 0.7s ease-in-out infinite 0.2s; }
+    .eq-playing span:nth-child(3) { animation: eqBar 1.1s ease-in-out infinite 0.4s; }
   </style>
 </head>
 <body class="selection:bg-[#EFE6D8] selection:text-[#7E0B0E]">
@@ -264,8 +273,8 @@
   <!-- Contenedor de confeti explosivo -->
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-[70]"></canvas>
 
-  <!-- Barra superior limpia (Vista normal: Mis Cupones a la izq, Supervisor a la der) -->
-  <div id="top-normal-bar" class="fixed top-3 inset-x-3 z-40 flex items-center justify-between pointer-events-none">
+  <!-- Barra superior limpia (Vista normal: Mis Cupones a la izq, Música + Supervisor a la der) -->
+  <div id="top-normal-bar" class="fixed top-3 inset-x-3 z-40 flex items-center justify-between gap-2 pointer-events-none">
     <button onclick="openCouponsWalletModal()"
       class="pointer-events-auto flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#3A0608]/90 hover:bg-[#520C0F] text-[#F6D37A] hover:text-white border border-[#F6D37A]/35 text-[11px] font-bold tracking-wide backdrop-blur-sm transition shadow-md">
       <span>🎟️</span>
@@ -273,13 +282,27 @@
       <span id="wallet-count-badge" class="px-1.5 py-0.2 rounded-full bg-[#B5191D] text-white text-[10px]">0</span>
     </button>
 
-    <button id="btn-supervisor" onclick="openSupervisorModal()"
-      class="pointer-events-auto flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#3A0608]/90 hover:bg-[#520C0F] text-[#EFE6D8]/90 hover:text-white border border-[#EFE6D8]/30 text-[11px] font-semibold tracking-wide backdrop-blur-sm transition shadow-md">
-      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-      </svg>
-      <span>Supervisor</span>
-    </button>
+    <div class="pointer-events-auto flex items-center gap-1.5">
+      <!-- Botón de música navideña tranquila -->
+      <button id="btn-music-toggle" onclick="toggleChristmasMusic()" title="Música navideña"
+        class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#3A0608]/90 hover:bg-[#520C0F] text-[#F6D37A] border border-[#F6D37A]/35 text-[11px] font-bold backdrop-blur-sm transition shadow-md">
+        <span id="music-eq" class="flex items-end gap-[2px] h-3 w-3 justify-center">
+          <span class="w-[2px] h-3 bg-[#F6D37A] rounded-full origin-bottom"></span>
+          <span class="w-[2px] h-3 bg-[#F6D37A] rounded-full origin-bottom"></span>
+          <span class="w-[2px] h-3 bg-[#F6D37A] rounded-full origin-bottom"></span>
+        </span>
+        <span id="music-label">Música</span>
+      </button>
+
+      <!-- Botón compacto Supervisor -->
+      <button id="btn-supervisor" onclick="openSupervisorModal()" title="Modo Supervisor"
+        class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#3A0608]/90 hover:bg-[#520C0F] text-[#EFE6D8]/90 hover:text-white border border-[#EFE6D8]/30 text-[11px] font-semibold tracking-wide backdrop-blur-sm transition shadow-md">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+        </svg>
+        <span class="hidden sm:inline">Supervisor</span>
+      </button>
+    </div>
   </div>
 
   <!-- Barra de herramientas Supervisor (Organizada en 2 líneas limpias sin amontonarse) -->
@@ -711,6 +734,158 @@
       { id: "c3", title: "Vale por un masaje relajante 💆‍♀️", desc: "Sin límite de tiempo cuando estés cansada." }
     ];
 
+    // =========================================================================
+    // MÚSICA NAVIDEÑA TRANQUILA (Caja de música ambiental generada por Web Audio)
+    // =========================================================================
+    const MUSIC_NOTES = {
+      C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+      C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00
+    };
+
+    // Melodía tranquila: Noche de Paz + Blanca Navidad (duración en segundos por nota)
+    const CHRISTMAS_MELODY = [
+      // Noche de Paz (Silent Night)
+      ["G4", 1.1], ["A4", 0.4], ["G4", 0.8], ["E4", 2.0],
+      ["G4", 1.1], ["A4", 0.4], ["G4", 0.8], ["E4", 2.0],
+      ["D5", 1.4], ["D5", 0.7], ["B4", 2.0],
+      ["C5", 1.4], ["C5", 0.7], ["G4", 2.0],
+      ["A4", 1.4], ["A4", 0.7], ["C5", 1.1], ["B4", 0.4], ["A4", 0.7],
+      ["G4", 1.1], ["A4", 0.4], ["G4", 0.8], ["E4", 2.0],
+      ["D5", 1.4], ["D5", 0.7], ["F5", 1.1], ["D5", 0.4], ["B4", 0.7],
+      ["C5", 2.1], ["E5", 2.2],
+      ["C5", 1.1], ["G4", 0.4], ["E4", 0.8], ["G4", 1.1], ["F4", 0.4], ["D4", 0.7],
+      ["C4", 2.8],
+      // Pausa suave entre canciones
+      [null, 1.2],
+      // Blanca Navidad (White Christmas)
+      ["E4", 1.8], ["F4", 0.5], ["E4", 0.5], ["D4", 0.5], ["E4", 0.5],
+      ["F4", 1.8], ["F4", 0.6], ["G4", 2.0],
+      ["A4", 0.7], ["B4", 0.6], ["C5", 0.7], ["D5", 0.6], ["C5", 0.6], ["B4", 0.6], ["A4", 0.6],
+      ["G4", 2.6],
+      ["C4", 0.7], ["D4", 0.6], ["E4", 0.7], ["F4", 0.6], ["G4", 1.3], ["E4", 0.7],
+      ["C4", 2.6],
+      [null, 1.5]
+    ];
+
+    let audioCtx = null;
+    let musicPlaying = false;
+    let musicMutedByUser = false;
+    let musicStepIndex = 0;
+    let musicTimeout = null;
+
+    function playMusicBoxNote(freq, duration) {
+      if (!audioCtx || !musicPlaying || !freq) return;
+      const now = audioCtx.currentTime;
+
+      // Oscilador principal cálido (senoidal) + armónico cristalino suave
+      const oscMain = audioCtx.createOscillator();
+      const oscOver = audioCtx.createOscillator();
+      const gainMain = audioCtx.createGain();
+      const gainOver = audioCtx.createGain();
+
+      oscMain.type = "sine";
+      oscMain.frequency.setValueAtTime(freq, now);
+
+      oscOver.type = "triangle";
+      oscOver.frequency.setValueAtTime(freq * 2, now);
+
+      const release = Math.max(1.4, duration * 1.4);
+
+      gainMain.gain.setValueAtTime(0.0001, now);
+      gainMain.gain.exponentialRampToValueAtTime(0.065, now + 0.04);
+      gainMain.gain.exponentialRampToValueAtTime(0.0001, now + release);
+
+      gainOver.gain.setValueAtTime(0.0001, now);
+      gainOver.gain.exponentialRampToValueAtTime(0.012, now + 0.02);
+      gainOver.gain.exponentialRampToValueAtTime(0.0001, now + release * 0.65);
+
+      oscMain.connect(gainMain);
+      oscOver.connect(gainOver);
+      gainMain.connect(audioCtx.destination);
+      gainOver.connect(audioCtx.destination);
+
+      oscMain.start(now);
+      oscOver.start(now);
+      oscMain.stop(now + release + 0.05);
+      oscOver.stop(now + release + 0.05);
+    }
+
+    function scheduleNextMusicStep() {
+      if (!musicPlaying) return;
+      const [noteName, dur] = CHRISTMAS_MELODY[musicStepIndex];
+      if (noteName && MUSIC_NOTES[noteName]) {
+        playMusicBoxNote(MUSIC_NOTES[noteName], dur);
+      }
+      musicStepIndex = (musicStepIndex + 1) % CHRISTMAS_MELODY.length;
+      musicTimeout = setTimeout(scheduleNextMusicStep, dur * 1000);
+    }
+
+    function startChristmasMusic() {
+      if (musicPlaying) return;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+
+      musicPlaying = true;
+      updateMusicButtonUI();
+      scheduleNextMusicStep();
+    }
+
+    function stopChristmasMusic() {
+      musicPlaying = false;
+      if (musicTimeout) clearTimeout(musicTimeout);
+      updateMusicButtonUI();
+    }
+
+    function toggleChristmasMusic() {
+      if (musicPlaying) {
+        musicMutedByUser = true;
+        stopChristmasMusic();
+      } else {
+        musicMutedByUser = false;
+        startChristmasMusic();
+      }
+    }
+
+    function updateMusicButtonUI() {
+      const eq = document.getElementById("music-eq");
+      const label = document.getElementById("music-label");
+      const btn = document.getElementById("btn-music-toggle");
+      if (!eq || !label || !btn) return;
+
+      if (musicPlaying) {
+        eq.classList.add("eq-playing");
+        label.textContent = "Música";
+        btn.classList.remove("opacity-60");
+      } else {
+        eq.classList.remove("eq-playing");
+        label.textContent = "Silencio";
+        btn.classList.add("opacity-60");
+      }
+    }
+
+    // Inicia la música tranquilamente en el primer toque de pantalla (política de navegadores móviles)
+    function setupAutoStartMusicOnFirstGesture() {
+      const unlockAudio = () => {
+        if (!musicMutedByUser && !musicPlaying) {
+          startChristmasMusic();
+        }
+        document.removeEventListener("pointerdown", unlockAudio);
+        document.removeEventListener("keydown", unlockAudio);
+      };
+      document.addEventListener("pointerdown", unlockAudio, { once: true });
+      document.addEventListener("keydown", unlockAudio, { once: true });
+    }
+
+    // =========================================================================
+    // DECORACIONES Y DISEÑO DEL CALENDARIO
+    // =========================================================================
     const DECO_SVGS = {
       scooter: `<svg class="deco-3d w-12 h-11 absolute right-1.5 bottom-1.5" viewBox="0 0 64 56" fill="none">
         <rect x="12" y="14" width="12" height="10" rx="2" fill="#2E6F40"/>
@@ -1425,7 +1600,6 @@
 
       if (gameScore >= target) {
         const pool = (appState.coupons && appState.coupons.length > 0) ? appState.coupons : DEFAULT_COUPONS;
-        // Solo elegir cupones que NO haya ganado previamente (1 uso único por cupón)
         const unowned = pool.filter(c =>
           !wonCoupons.some(w => (w.couponId && w.couponId === c.id) || w.title === c.title)
         );
@@ -1787,6 +1961,8 @@
     }
 
     initSnowflakes();
+    setupAutoStartMusicOnFirstGesture();
+    updateMusicButtonUI();
     initCloud();
   </script>
 </body>
