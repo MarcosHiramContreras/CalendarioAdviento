@@ -1032,17 +1032,15 @@
       return Math.max(0, MAX_HEARTS - activeUsed.length);
     }
 
-    async function consumeOneHeart() {
+    function consumeOneHeart() {
       pruneExpiredHearts();
       if (heartConsumedTimestamps.length < MAX_HEARTS) {
         heartConsumedTimestamps.push(Date.now());
         try { localStorage.setItem(HEARTS_USED_KEY, JSON.stringify(heartConsumedTimestamps)); } catch (e) {}
         if (cloudEnabled && db) {
-          try {
-            await db.collection("adviento_config").doc("general").set({
-              heartConsumedTimestamps: heartConsumedTimestamps
-            }, { merge: true });
-          } catch (e) {}
+          db.collection("adviento_config").doc("general").set({
+            heartConsumedTimestamps: heartConsumedTimestamps
+          }, { merge: true }).catch(() => {});
         }
       }
       updateHeartsUI();
@@ -1210,13 +1208,19 @@
               appState.coupons = data.coupons;
             }
             if (Array.isArray(data.wonCoupons)) {
-              wonCoupons = data.wonCoupons;
-              localStorage.setItem(WON_COUPONS_KEY, JSON.stringify(wonCoupons));
+              const localWon = safeParseArray(WON_COUPONS_KEY);
+              if (data.wonCoupons.length >= localWon.length) {
+                wonCoupons = data.wonCoupons;
+                try { localStorage.setItem(WON_COUPONS_KEY, JSON.stringify(wonCoupons)); } catch (e) {}
+              }
               updateWalletBadge();
             }
             if (Array.isArray(data.heartConsumedTimestamps)) {
-              heartConsumedTimestamps = data.heartConsumedTimestamps;
-              localStorage.setItem(HEARTS_USED_KEY, JSON.stringify(heartConsumedTimestamps));
+              const localHearts = safeParseArray(HEARTS_USED_KEY);
+              if (data.heartConsumedTimestamps.length >= localHearts.length) {
+                heartConsumedTimestamps = data.heartConsumedTimestamps;
+                try { localStorage.setItem(HEARTS_USED_KEY, JSON.stringify(heartConsumedTimestamps)); } catch (e) {}
+              }
               updateHeartsUI();
             }
             saveLocalCache();
@@ -1270,17 +1274,19 @@
       }
     }
 
-    async function saveWonCoupons() {
-      localStorage.setItem(WON_COUPONS_KEY, JSON.stringify(wonCoupons));
+    function saveWonCoupons() {
+      try {
+        localStorage.setItem(WON_COUPONS_KEY, JSON.stringify(wonCoupons));
+      } catch (e) {
+        console.error("Error guardando cupones en localStorage:", e);
+      }
       updateWalletBadge();
       if (cloudEnabled && db) {
-        try {
-          await db.collection("adviento_config").doc("general").set({
-            wonCoupons: wonCoupons
-          }, { merge: true });
-        } catch (e) {
+        db.collection("adviento_config").doc("general").set({
+          wonCoupons: wonCoupons
+        }, { merge: true }).catch((e) => {
           console.error("Error sincronizando cupones ganados:", e);
-        }
+        });
       }
     }
 
@@ -2003,7 +2009,7 @@
       document.getElementById("game-progress-bar").style.width = pct + "%";
     }
 
-    async function finishMiniGame() {
+    function finishMiniGame() {
       stopAllMiniGames();
       const target = appState.couponTargetPoints || 1000;
       const resultLine = document.getElementById("gameover-result-line");
@@ -2030,9 +2036,10 @@
           retryMsg.classList.remove("hidden");
           launchConfetti();
         } else {
-          const pool = (appState.coupons && appState.coupons.length > 0) ? appState.coupons : DEFAULT_COUPONS;
+          if (!Array.isArray(wonCoupons)) wonCoupons = [];
+          const pool = (Array.isArray(appState.coupons) && appState.coupons.length > 0) ? appState.coupons : DEFAULT_COUPONS;
           const unowned = pool.filter(c =>
-            !wonCoupons.some(w => (w.couponId && w.couponId === c.id) || w.title === c.title)
+            !wonCoupons.some(w => (w.couponId && c.id && w.couponId === c.id) || (w.title && c.title && w.title.trim() === c.title.trim()))
           );
 
           if (unowned.length === 0) {
@@ -2045,6 +2052,21 @@
           } else {
             const chosen = unowned[Math.floor(Math.random() * unowned.length)];
 
+            const newWonEntry = {
+              id: "won_" + Date.now(),
+              couponId: chosen.id || ("cp_" + Date.now()),
+              title: chosen.title,
+              desc: chosen.desc || "",
+              date: new Date().toLocaleDateString("es-MX", { day: "numeric", month: "short" }),
+              redeemed: false,
+              redeemedAt: null
+            };
+
+            wonCoupons.unshift(newWonEntry);
+            saveWonCoupons();
+            consumeOneHeart();
+            updateWalletBadge();
+
             document.getElementById("gameover-emoji").textContent = "🏆🎉";
             document.getElementById("gameover-title").textContent = "¡Felicidades, ganaste!";
             document.getElementById("won-coupon-title").textContent = chosen.title;
@@ -2052,19 +2074,6 @@
 
             wonBox.classList.remove("hidden");
             retryMsg.classList.add("hidden");
-
-            wonCoupons.unshift({
-              id: "won_" + Date.now(),
-              couponId: chosen.id,
-              title: chosen.title,
-              desc: chosen.desc || "",
-              date: new Date().toLocaleDateString("es-MX", { day: "numeric", month: "short" }),
-              redeemed: false,
-              redeemedAt: null
-            });
-
-            await consumeOneHeart();
-            await saveWonCoupons();
             launchConfetti();
           }
         }
@@ -2087,12 +2096,13 @@
     function updateWalletBadge() {
       const badge = document.getElementById("wallet-count-badge");
       if (!badge) return;
-      const availableCount = wonCoupons.filter(c => !c.redeemed).length;
+      const availableCount = Array.isArray(wonCoupons) ? wonCoupons.filter(c => !c.redeemed).length : 0;
       badge.textContent = availableCount;
     }
 
     function openCouponsWalletModal() {
-      const pool = (appState.coupons && appState.coupons.length > 0) ? appState.coupons : DEFAULT_COUPONS;
+      if (!Array.isArray(wonCoupons)) wonCoupons = [];
+      const pool = (Array.isArray(appState.coupons) && appState.coupons.length > 0) ? appState.coupons : DEFAULT_COUPONS;
       const totalAvailable = Math.max(pool.length, wonCoupons.length);
       const earnedCount = wonCoupons.length;
       const remainingCount = Math.max(0, totalAvailable - earnedCount);
@@ -2158,14 +2168,14 @@
       document.getElementById("coupons-wallet-modal").classList.remove("hidden");
     }
 
-    async function markCouponRedeemed(index) {
+    function markCouponRedeemed(index) {
       const coupon = wonCoupons[index];
       if (!coupon || coupon.redeemed) return;
       if (!confirm(`¿Canjear "${coupon.title}" ahora?\n\nRecuerda que cada cupón solo puede usarse 1 vez y quedará marcado como agotado.`)) return;
 
       wonCoupons[index].redeemed = true;
       wonCoupons[index].redeemedAt = new Date().toLocaleDateString("es-MX", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-      await saveWonCoupons();
+      saveWonCoupons();
       openCouponsWalletModal();
     }
 
