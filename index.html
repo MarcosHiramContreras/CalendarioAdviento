@@ -43,7 +43,7 @@
       font-style: italic;
     }
 
-    /* Copos de nieve y destellos sutiles en el fondo */
+    /* Copos de nieve */
     .snow-container {
       position: fixed;
       inset: 0;
@@ -65,7 +65,7 @@
       100% { transform: translateY(108vh) rotate(360deg); opacity: 0; }
     }
 
-    /* Marco principal de la caja de Adviento */
+    /* Marco principal */
     .advent-board {
       position: relative;
       z-index: 10;
@@ -92,23 +92,15 @@
         0 3px 6px rgba(0, 0, 0, 0.35);
       user-select: none;
     }
-    .adv-tile:hover {
-      transform: translateY(-2px) scale(1.02);
-      z-index: 15;
-    }
-    .adv-tile:active {
-      transform: scale(0.96);
-    }
+    .adv-tile:hover { transform: translateY(-2px) scale(1.02); z-index: 15; }
+    .adv-tile:active { transform: scale(0.96); }
 
     @keyframes doorSwingOpen {
       0% { transform: perspective(700px) rotateY(0deg) scale(1); filter: brightness(1); }
       45% { transform: perspective(700px) rotateY(-68deg) scale(1.06); filter: brightness(1.35); box-shadow: 0 0 25px rgba(246, 211, 122, 0.7); }
       100% { transform: perspective(700px) rotateY(0deg) scale(1); filter: brightness(1); }
     }
-    .door-opening {
-      animation: doorSwingOpen 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      z-index: 30 !important;
-    }
+    .door-opening { animation: doorSwingOpen 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; z-index: 30 !important; }
 
     @keyframes lockedShake {
       0%, 100% { transform: translateX(0); }
@@ -117,9 +109,7 @@
       60% { transform: translateX(-4px) rotate(-1deg); }
       80% { transform: translateX(4px) rotate(1deg); }
     }
-    .tile-shake {
-      animation: lockedShake 0.42s ease-in-out;
-    }
+    .tile-shake { animation: lockedShake 0.42s ease-in-out; }
 
     .stitched::after {
       content: "";
@@ -220,7 +210,6 @@
     }
     .modal-animate { animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
-    /* Animaciones del Hombre de Nieve flotante */
     @keyframes snowmanWave {
       0%, 100% { transform: rotate(0deg); }
       25% { transform: rotate(-28deg); }
@@ -231,15 +220,9 @@
       0%, 100% { transform: translateY(0px) rotate(-1deg); }
       50% { transform: translateY(-5px) rotate(2deg); }
     }
-    .snowman-widget {
-      animation: snowmanBob 2.8s ease-in-out infinite;
-    }
-    .snowman-arm-wave {
-      transform-origin: 68px 66px;
-      animation: snowmanWave 1.6s ease-in-out infinite;
-    }
+    .snowman-widget { animation: snowmanBob 2.8s ease-in-out infinite; }
+    .snowman-arm-wave { transform-origin: 68px 66px; animation: snowmanWave 1.6s ease-in-out infinite; }
 
-    /* Puntos flotantes al tocar regalo/carbón */
     @keyframes scoreFloatUp {
       0% { opacity: 1; transform: translate(-50%, 0) scale(0.8); }
       30% { transform: translate(-50%, -18px) scale(1.15); }
@@ -251,21 +234,49 @@
       font-family: 'Fraunces', serif;
       font-weight: 900;
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
-      animation: scoreFloatUp 0.75s ease-out forwards;
+      animation: scoreFloatUp 0.7s ease-out forwards;
       z-index: 40;
+    }
+
+    /* Memorama 3D flip más ágil */
+    .mem-card {
+      perspective: 600px;
+    }
+    .mem-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .mem-card.flipped .mem-card-inner,
+    .mem-card.matched .mem-card-inner {
+      transform: rotateY(180deg);
+    }
+    .mem-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mem-back {
+      transform: rotateY(180deg);
     }
   </style>
 </head>
 <body class="selection:bg-[#EFE6D8] selection:text-[#7E0B0E]">
 
-  <!-- Capa de nieve y destellos dorados -->
+  <!-- Capa de nieve -->
   <div id="snow-layer" class="snow-container"></div>
 
-  <!-- Contenedor de confeti explosivo -->
+  <!-- Confeti -->
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-[70]"></canvas>
 
-  <!-- Barra superior limpia (Vista normal: Mis Cupones a la izq, Supervisor a la der) -->
-  <div id="top-normal-bar" class="fixed top-3 inset-x-3 z-40 flex items-center justify-between pointer-events-none">
+  <!-- Barra superior limpia -->
+  <div id="top-normal-bar" class="fixed top-3 inset-x-3 z-40 flex items-center justify-between gap-2 pointer-events-none">
     <button onclick="openCouponsWalletModal()"
       class="pointer-events-auto flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#3A0608]/90 hover:bg-[#520C0F] text-[#F6D37A] hover:text-white border border-[#F6D37A]/35 text-[11px] font-bold tracking-wide backdrop-blur-sm transition shadow-md">
       <span>🎟️</span>
@@ -273,19 +284,18 @@
       <span id="wallet-count-badge" class="px-1.5 py-0.2 rounded-full bg-[#B5191D] text-white text-[10px]">0</span>
     </button>
 
-    <button id="btn-supervisor" onclick="openSupervisorModal()"
-      class="pointer-events-auto flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#3A0608]/90 hover:bg-[#520C0F] text-[#EFE6D8]/90 hover:text-white border border-[#EFE6D8]/30 text-[11px] font-semibold tracking-wide backdrop-blur-sm transition shadow-md">
+    <button id="btn-supervisor" onclick="openSupervisorModal()" title="Modo Supervisor"
+      class="pointer-events-auto flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#3A0608]/90 hover:bg-[#520C0F] text-[#EFE6D8]/90 hover:text-white border border-[#EFE6D8]/30 text-[11px] font-semibold tracking-wide backdrop-blur-sm transition shadow-md">
       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
       </svg>
-      <span>Supervisor</span>
+      <span class="hidden sm:inline">Supervisor</span>
     </button>
   </div>
 
-  <!-- Barra de herramientas Supervisor (Organizada en 2 líneas limpias sin amontonarse) -->
+  <!-- Barra de herramientas Supervisor -->
   <div id="admin-toolbar" class="hidden sticky top-0 z-40 bg-[#260506]/95 border-b border-[#F6D37A]/30 backdrop-blur-md px-3.5 py-2.5 shadow-xl">
     <div class="max-w-md mx-auto flex flex-col gap-2 text-xs">
-      <!-- Fila 1: Estado de nube y botón salir -->
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -298,7 +308,6 @@
           Salir ✕
         </button>
       </div>
-      <!-- Fila 2: Botones de acción bien espaciados -->
       <div class="grid grid-cols-3 gap-1.5">
         <button onclick="openCouponsWalletModal()" class="py-1.5 px-2 rounded-lg bg-[#3A0608] hover:bg-[#520C0F] text-[#F6D37A] border border-[#F6D37A]/30 font-bold text-[11px] text-center transition">
           🎟️ Ganados
@@ -313,7 +322,7 @@
     </div>
   </div>
 
-  <!-- Encabezado romántico navideño (PARA Aslhy) -->
+  <!-- Encabezado romántico navideño -->
   <header class="relative z-10 pt-14 pb-5 px-4 text-center max-w-md mx-auto">
     <div class="flex items-center justify-center gap-2 mb-1">
       <span class="text-[#F6D37A] text-xs">✦</span>
@@ -360,7 +369,7 @@
   <button id="snowman-launcher" onclick="openSnowmanGame()" title="¡Juega con el Hombre de Nieve y gana cupones!"
     class="snowman-widget fixed bottom-3 right-3 z-40 flex flex-col items-center group focus:outline-none">
     <span class="mb-0.5 px-2.5 py-1 rounded-full bg-[#EFE6D8] text-[#7E0B0E] text-[10px] font-black tracking-tight shadow-lg border border-[#F6D37A] group-hover:scale-105 transition whitespace-nowrap">
-      ¡Pícame! 🎁
+      Juegos <span id="launcher-hearts-count">5❤️</span>
     </span>
     <svg class="w-20 h-24 drop-shadow-[0_8px_14px_rgba(0,0,0,0.6)]" viewBox="0 0 100 115" fill="none">
       <path d="M32 66 L12 52 M18 56 L12 46" stroke="#5C3A21" stroke-width="3.5" stroke-linecap="round"/>
@@ -387,91 +396,196 @@
     </svg>
   </button>
 
-  <!-- MODAL DEL MINIJUEGO: ATRAPA REGALOS -->
+  <!-- MODAL CENTRO DE MINIJUEGOS NAVIDEÑOS (3 JUEGOS DE 35s + 5 CORAZONES) -->
   <div id="game-modal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-3">
-    <div class="modal-animate relative bg-[#3A0608] border-2 border-[#F6D37A]/50 rounded-3xl max-w-md w-full h-[86vh] max-h-[660px] flex flex-col overflow-hidden shadow-2xl">
+    <div class="modal-animate relative bg-[#3A0608] border-2 border-[#F6D37A]/50 rounded-3xl max-w-md w-full h-[88vh] max-h-[680px] flex flex-col overflow-hidden shadow-2xl">
       
-      <div class="px-4 py-3 bg-[#260506] border-b border-[#F6D37A]/25 flex items-center justify-between">
-        <div>
-          <h3 class="font-festive text-base font-black text-[#F6D37A] leading-tight">Lluvia de Regalos ⛄</h3>
-          <p class="text-[10px] text-[#EFE6D8]/75">Meta: <span id="game-target-label" class="font-bold text-[#F6D37A]">1000</span> pts para ganar cupón</p>
+      <!-- Header con selector de volver y corazones -->
+      <div class="px-4 py-2.5 bg-[#260506] border-b border-[#F6D37A]/25 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button id="btn-back-arcade" onclick="showArcadeMenu()" class="hidden px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[#F6D37A] text-[11px] font-bold">
+            ← Juegos
+          </button>
+          <div>
+            <h3 id="arcade-modal-title" class="font-festive text-base font-black text-[#F6D37A] leading-tight">Juegos Navideños ⛄</h3>
+            <p id="arcade-goal-subtitle" class="text-[10px] text-[#EFE6D8]/75">Meta: <span id="game-target-label" class="font-bold text-[#F6D37A]">1000</span> pts (o 8 pares en Memorama)</p>
+          </div>
         </div>
         <button onclick="closeSnowmanGame()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-[#EFE6D8] font-bold text-lg flex items-center justify-center">×</button>
       </div>
 
-      <div class="px-4 py-2 bg-[#4A0A0D] border-b border-[#F6D37A]/20 flex items-center justify-between text-xs">
-        <div class="flex items-center gap-3">
-          <div class="bg-[#260506] px-3 py-1 rounded-xl border border-[#F6D37A]/30">
-            <span class="text-[10px] text-[#EFE6D8]/70 block">PUNTOS</span>
-            <span id="game-score" class="font-festive text-lg font-black text-[#F6D37A]">0</span>
-          </div>
-          <div id="game-combo-badge" class="hidden px-2.5 py-1 rounded-xl bg-amber-500/20 border border-amber-400 text-amber-300 font-extrabold text-[11px] animate-bounce">
-            🔥 Racha x2
-          </div>
-        </div>
-        <div class="bg-[#260506] px-3 py-1 rounded-xl border border-[#EFE6D8]/20 text-right">
-          <span class="text-[10px] text-[#EFE6D8]/70 block">TIEMPO</span>
-          <span id="game-timer" class="font-festive text-lg font-black text-white">45s</span>
-        </div>
+      <!-- Barra de Corazones (Máx 5 cada 12h) -->
+      <div class="px-4 py-2 bg-[#2F0608] border-b border-[#F6D37A]/20 flex items-center justify-between text-xs">
+        <div class="flex items-center gap-1" id="hearts-visual-row" title="Corazones para ganar cupones (se regeneran cada 12h)"></div>
+        <span id="hearts-regen-timer" class="text-[10px] font-bold text-[#F6D37A]/90">
+          5/5 disponibles
+        </span>
       </div>
 
-      <div class="w-full h-2 bg-[#260506]">
-        <div id="game-progress-bar" class="h-full bg-gradient-to-r from-[#B5191D] via-[#F6D37A] to-emerald-400 transition-all duration-200" style="width: 0%"></div>
-      </div>
-
-      <div id="game-arena" class="relative flex-1 overflow-hidden select-none touch-manipulation"
-        style="background: radial-gradient(circle at 50% 25%, #6E0D11 0%, #2B0507 100%);">
-        
-        <div id="game-start-overlay" class="absolute inset-0 z-20 bg-[#260506]/85 backdrop-blur-xs flex flex-col items-center justify-center p-6 text-center">
-          <div class="text-5xl mb-2 animate-bounce">⛄🎁</div>
-          <h4 class="font-festive text-2xl font-black text-[#EFE6D8] mb-2">¡Atrapa los Regalos!</h4>
-          <p class="text-xs text-[#EFE6D8]/85 mb-4 leading-relaxed">
-            Toca todos los regalos que caen antes de que lleguen abajo y evita los carbones.
+      <!-- VISTA 1: MENÚ DE SELECCIÓN DE LOS 3 MINIJUEGOS -->
+      <div id="arcade-menu-view" class="flex-1 overflow-y-auto p-4 space-y-3" style="background: radial-gradient(circle at 50% 20%, #5C0B0E 0%, #2B0507 100%);">
+        <div class="p-3 rounded-2xl bg-[#260506]/80 border border-[#F6D37A]/25 text-center">
+          <p class="text-xs text-[#EFE6D8]/90 leading-snug">
+            Tienes <strong class="text-[#F6D37A]">35 segundos</strong> en cada juego para cumplir el reto rápido y ganar un cupón sorpresa.
           </p>
-          <div class="grid grid-cols-2 gap-2 w-full max-w-xs text-[11px] mb-5">
-            <div class="bg-[#3A0608] p-2 rounded-xl border border-[#EFE6D8]/15">🎁 Chico: <strong class="text-[#F6D37A]">+50</strong></div>
-            <div class="bg-[#3A0608] p-2 rounded-xl border border-[#EFE6D8]/15">🎀 Mediano: <strong class="text-[#F6D37A]">+100</strong></div>
-            <div class="bg-[#3A0608] p-2 rounded-xl border border-[#F6D37A]/40">👑 Dorado: <strong class="text-[#F6D37A]">+200</strong></div>
-            <div class="bg-[#3A0608] p-2 rounded-xl border border-red-500/40">🪨 Carbón: <strong class="text-red-400">-100</strong></div>
-          </div>
-          <button onclick="startSnowmanGameLoop()" class="w-full max-w-xs py-3 rounded-2xl bg-[#EFE6D8] hover:bg-white text-[#7E0B0E] font-extrabold text-sm shadow-xl transition transform active:scale-95">
-            ¡Empezar a Jugar!
-          </button>
-        </div>
-
-        <div id="game-over-overlay" class="hidden absolute inset-0 z-20 bg-[#260506]/92 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center overflow-y-auto">
-          <div id="gameover-emoji" class="text-5xl mb-2">🎉</div>
-          <h4 id="gameover-title" class="font-festive text-2xl font-black text-[#F6D37A] mb-1">¡Tiempo terminado!</h4>
-          <p class="text-xs text-[#EFE6D8]/85 mb-3">Tu puntuación final fue: <strong id="gameover-score" class="text-lg text-white">0</strong> pts</p>
-
-          <div id="won-coupon-box" class="hidden w-full max-w-xs mb-4 p-4 rounded-2xl bg-gradient-to-br from-[#EFE6D8] to-[#DFD2BE] text-[#7E0B0E] border-2 border-[#F6D37A] shadow-2xl relative">
-            <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#B5191D] text-white text-[9px] font-black uppercase tracking-wider mb-1.5">
-              🎟️ ¡CUPÓN DE 1 SOLO USO!
-            </span>
-            <h5 id="won-coupon-title" class="font-festive text-lg font-black leading-snug">Vale por una cena romántica</h5>
-            <p id="won-coupon-desc" class="text-xs text-[#7E0B0E]/85 mt-1 font-medium">Válido cuando tú quieras mi amor</p>
-            <p class="text-[10px] text-[#7E0B0E]/60 mt-2 font-bold">Guardado en "Mis Cupones" ✓</p>
-          </div>
-
-          <p id="gameover-retry-msg" class="hidden text-xs text-[#EFE6D8]/80 mb-4 max-w-xs">
-            Te faltaron algunos puntos para el cupón. ¡Inténtalo de nuevo, tú puedes!
+          <p class="text-[10px] text-[#EFE6D8]/65 mt-1">
+            Cada cupón ganado usa 1 ❤️ (máx. 5 cupones cada 12 horas). Si pierdes, ¡no pierdes corazón!
           </p>
+        </div>
 
-          <div class="flex gap-2 w-full max-w-xs">
-            <button onclick="closeSnowmanGame()" class="flex-1 py-2.5 rounded-xl bg-white/10 text-[#EFE6D8] font-bold text-xs">
-              Volver
-            </button>
-            <button onclick="startSnowmanGameLoop()" class="flex-1 py-2.5 rounded-xl bg-[#EFE6D8] text-[#7E0B0E] font-extrabold text-xs">
-              Jugar otra vez
-            </button>
+        <!-- Juego 1: Lluvia de Regalos -->
+        <button onclick="selectMiniGame('rain')" class="w-full text-left p-3.5 rounded-2xl bg-gradient-to-r from-[#520C0F] to-[#3A0608] hover:from-[#691014] hover:to-[#4A080B] border border-[#F6D37A]/35 shadow-lg transition flex items-center gap-3.5 group">
+          <div class="w-14 h-14 rounded-2xl bg-[#B5191D] border-2 border-[#F6D37A] flex items-center justify-center text-3xl shrink-0 group-hover:scale-105 transition">
+            🎁
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between">
+              <h4 class="font-festive text-base font-black text-[#F6D37A]">1. Lluvia de Regalos</h4>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#EFE6D8] text-[#7E0B0E] font-extrabold">35s · Rápido</span>
+            </div>
+            <p class="text-[11px] text-[#EFE6D8]/80 mt-0.5 leading-snug">
+              Toca los regalos antes de que caigan y junta <strong class="text-[#F6D37A]" id="menu-target-pts-rain">1000</strong> puntos.
+            </p>
+          </div>
+        </button>
+
+        <!-- Juego 2: Memorama Navideño -->
+        <button onclick="selectMiniGame('memory')" class="w-full text-left p-3.5 rounded-2xl bg-gradient-to-r from-[#520C0F] to-[#3A0608] hover:from-[#691014] hover:to-[#4A080B] border border-[#F6D37A]/35 shadow-lg transition flex items-center gap-3.5 group">
+          <div class="w-14 h-14 rounded-2xl bg-[#EFE6D8] border-2 border-[#B5191D] flex items-center justify-center text-3xl shrink-0 group-hover:scale-105 transition">
+            🃏
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between">
+              <h4 class="font-festive text-base font-black text-[#F6D37A]">2. Memorama Navideño</h4>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#F6D37A] text-[#260506] font-extrabold">35s · 8 Pares</span>
+            </div>
+            <p class="text-[11px] text-[#EFE6D8]/80 mt-0.5 leading-snug">
+              Encuentra <strong class="text-[#F6D37A]">todos los pares</strong> (8/8) antes de que se acaben los 35 segundos.
+            </p>
+          </div>
+        </button>
+
+        <!-- Juego 3: Trineo de Santa -->
+        <button onclick="selectMiniGame('sleigh')" class="w-full text-left p-3.5 rounded-2xl bg-gradient-to-r from-[#520C0F] to-[#3A0608] hover:from-[#691014] hover:to-[#4A080B] border border-[#F6D37A]/35 shadow-lg transition flex items-center gap-3.5 group">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#F6D37A] to-[#D48817] border-2 border-white flex items-center justify-center text-3xl shrink-0 group-hover:scale-105 transition">
+            🛷
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between">
+              <h4 class="font-festive text-base font-black text-[#F6D37A]">3. Trineo de Santa</h4>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500 text-[#260506] font-extrabold">35s · Veloz</span>
+            </div>
+            <p class="text-[11px] text-[#EFE6D8]/80 mt-0.5 leading-snug">
+              Recoge estrellas y regalos evitando pinos para llegar a <strong class="text-[#F6D37A]" id="menu-target-pts-sleigh">1000</strong> puntos.
+            </p>
+          </div>
+        </button>
+      </div>
+
+      <!-- VISTA 2: CONTENEDOR ACTIVO DEL MINIJUEGO SELECCIONADO -->
+      <div id="arcade-play-view" class="hidden flex-1 flex flex-col overflow-hidden">
+        <!-- HUD Puntos/Pares + Tiempo -->
+        <div class="px-4 py-2 bg-[#4A0A0D] border-b border-[#F6D37A]/20 flex items-center justify-between text-xs">
+          <div class="flex items-center gap-2.5">
+            <div class="bg-[#260506] px-3 py-1 rounded-xl border border-[#F6D37A]/30">
+              <span id="hud-score-label" class="text-[9px] text-[#EFE6D8]/70 block uppercase">PUNTOS</span>
+              <span id="game-score" class="font-festive text-base font-black text-[#F6D37A]">0</span>
+            </div>
+            <div id="game-combo-badge" class="hidden px-2 py-1 rounded-xl bg-amber-500/20 border border-amber-400 text-amber-300 font-extrabold text-[10px] animate-bounce">
+              🔥 Racha
+            </div>
+          </div>
+          <div class="bg-[#260506] px-3 py-1 rounded-xl border border-[#EFE6D8]/20 text-right">
+            <span class="text-[9px] text-[#EFE6D8]/70 block">TIEMPO</span>
+            <span id="game-timer" class="font-festive text-base font-black text-white">35s</span>
           </div>
         </div>
 
+        <!-- Barra de progreso -->
+        <div class="w-full h-2 bg-[#260506]">
+          <div id="game-progress-bar" class="h-full bg-gradient-to-r from-[#B5191D] via-[#F6D37A] to-emerald-400 transition-all duration-200" style="width: 0%"></div>
+        </div>
+
+        <!-- Arena del juego -->
+        <div id="game-arena" class="relative flex-1 overflow-hidden select-none touch-manipulation"
+          style="background: radial-gradient(circle at 50% 25%, #6E0D11 0%, #2B0507 100%);">
+          
+          <!-- Pantalla previa de instrucciones de cada juego -->
+          <div id="game-start-overlay" class="absolute inset-0 z-20 bg-[#260506]/90 backdrop-blur-xs flex flex-col items-center justify-center p-5 text-center">
+            <div id="start-game-emoji" class="text-5xl mb-2 animate-bounce">🎁</div>
+            <h4 id="start-game-title" class="font-festive text-2xl font-black text-[#EFE6D8] mb-1.5">¡Atrapa los Regalos!</h4>
+            <p id="start-game-desc" class="text-xs text-[#EFE6D8]/85 mb-4 leading-relaxed max-w-xs"></p>
+            <div id="start-game-legend" class="grid grid-cols-2 gap-2 w-full max-w-xs text-[11px] mb-4"></div>
+            
+            <div id="no-hearts-warning" class="hidden mb-3 px-3 py-2 rounded-xl bg-amber-950/90 border border-amber-400/50 text-amber-200 text-[11px] leading-snug max-w-xs">
+              ❤️ Ya usaste tus 5 corazones de las últimas 12 horas. ¡Puedes jugar por diversión, o esperar a que se regenere un corazón para ganar otro cupón!
+            </div>
+
+            <button onclick="launchSelectedMiniGame()" class="w-full max-w-xs py-3 rounded-2xl bg-[#EFE6D8] hover:bg-white text-[#7E0B0E] font-extrabold text-sm shadow-xl transition transform active:scale-95">
+              ¡Empezar (35s)!
+            </button>
+          </div>
+
+          <!-- Pantalla de Fin de Partida -->
+          <div id="game-over-overlay" class="hidden absolute inset-0 z-20 bg-[#260506]/94 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center overflow-y-auto">
+            <div id="gameover-emoji" class="text-5xl mb-2">🎉</div>
+            <h4 id="gameover-title" class="font-festive text-2xl font-black text-[#F6D37A] mb-1">¡Tiempo terminado!</h4>
+            <p id="gameover-result-line" class="text-xs text-[#EFE6D8]/85 mb-3">Tu puntuación final fue: <strong id="gameover-score" class="text-lg text-white">0</strong> pts</p>
+
+            <!-- Cupón ganado -->
+            <div id="won-coupon-box" class="hidden w-full max-w-xs mb-4 p-4 rounded-2xl bg-gradient-to-br from-[#EFE6D8] to-[#DFD2BE] text-[#7E0B0E] border-2 border-[#F6D37A] shadow-2xl relative">
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#B5191D] text-white text-[9px] font-black uppercase tracking-wider mb-1.5">
+                🎟️ ¡CUPÓN DE 1 SOLO USO! (-1 ❤️)
+              </span>
+              <h5 id="won-coupon-title" class="font-festive text-lg font-black leading-snug">Vale</h5>
+              <p id="won-coupon-desc" class="text-xs text-[#7E0B0E]/85 mt-1 font-medium"></p>
+              <p class="text-[10px] text-[#7E0B0E]/60 mt-2 font-bold">Guardado en "Mis Cupones" ✓</p>
+            </div>
+
+            <p id="gameover-retry-msg" class="hidden text-xs text-[#EFE6D8]/85 mb-4 max-w-xs leading-relaxed"></p>
+
+            <div class="flex gap-2 w-full max-w-xs">
+              <button onclick="showArcadeMenu()" class="flex-1 py-2.5 rounded-xl bg-white/10 text-[#EFE6D8] font-bold text-xs">
+                Otros juegos
+              </button>
+              <button onclick="launchSelectedMiniGame()" class="flex-1 py-2.5 rounded-xl bg-[#EFE6D8] text-[#7E0B0E] font-extrabold text-xs">
+                Jugar otra vez
+              </button>
+            </div>
+          </div>
+
+          <!-- Sub-arena Juego 2: Memorama -->
+          <div id="memory-board" class="hidden w-full h-full p-3 grid grid-cols-4 gap-2 content-center"></div>
+
+          <!-- Sub-arena Juego 3: Trineo de Santa -->
+          <div id="sleigh-board" class="hidden w-full h-full relative flex flex-col">
+            <div class="flex-1 grid grid-cols-3 relative overflow-hidden" id="sleigh-lanes-container">
+              <div class="border-r border-dashed border-[#F6D37A]/20 h-full"></div>
+              <div class="border-r border-dashed border-[#F6D37A]/20 h-full"></div>
+              <div class="h-full"></div>
+              <div id="santa-sleigh-player" class="absolute bottom-3 w-1/3 flex justify-center transition-all duration-100 ease-out pointer-events-none" style="left: 33.333%;">
+                <div class="w-16 h-16 rounded-2xl bg-[#B5191D] border-2 border-[#F6D37A] shadow-xl flex items-center justify-center text-3xl">
+                  🛷
+                </div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 p-2.5 bg-[#260506]/90 border-t border-[#F6D37A]/25">
+              <button type="button" onpointerdown="moveSleigh(-1)" class="py-3 rounded-xl bg-[#EFE6D8] active:bg-white text-[#7E0B0E] font-black text-base shadow">
+                ◀ Izquierda
+              </button>
+              <button type="button" onpointerdown="moveSleigh(1)" class="py-3 rounded-xl bg-[#EFE6D8] active:bg-white text-[#7E0B0E] font-black text-base shadow">
+                Derecha ▶
+              </button>
+            </div>
+          </div>
+
+        </div>
       </div>
+
     </div>
   </div>
 
-  <!-- MODAL: BILLETERA DE CUPONES GANADOS (Para Aslhy) -->
+  <!-- MODAL: BILLETERA DE CUPONES GANADOS -->
   <div id="coupons-wallet-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeCouponsWalletModal()">
     <div class="modal-animate bg-[#3A0608] border-2 border-[#F6D37A]/40 rounded-2xl max-w-md w-full p-5 shadow-2xl max-h-[85vh] flex flex-col">
       <div class="flex justify-between items-center pb-3 mb-3 border-b border-[#F6D37A]/20">
@@ -481,6 +595,9 @@
         </div>
         <button onclick="closeCouponsWalletModal()" class="text-[#EFE6D8]/70 hover:text-white text-2xl leading-none">×</button>
       </div>
+
+      <!-- Contador de progreso de colección (Ej: 3 de 50) -->
+      <div id="wallet-collection-summary" class="mb-3 p-3 rounded-2xl bg-[#260506]/85 border border-[#F6D37A]/30 shadow-inner"></div>
 
       <div id="wallet-list" class="flex-1 overflow-y-auto space-y-2.5 pr-1"></div>
 
@@ -499,7 +616,7 @@
       </div>
 
       <div class="mb-3">
-        <label class="block text-xs font-semibold text-[#EFE6D8] mb-1">Puntos necesarios para ganar un cupón</label>
+        <label class="block text-xs font-semibold text-[#EFE6D8] mb-1">Puntos necesarios (Lluvia de Regalos y Trineo)</label>
         <input id="admin-coupon-target" type="number" step="50" min="100" value="1000"
           class="w-full rounded-xl bg-[#220405] border border-[#F6D37A]/40 px-3 py-2 text-sm font-bold text-[#F6D37A]" />
       </div>
@@ -701,6 +818,12 @@
     const STORAGE_KEY = "adviento_aslhy_v3";
     const OPENED_KEY = "adviento_aslhy_opened_v3";
     const WON_COUPONS_KEY = "adviento_aslhy_won_coupons_v1";
+    const HEARTS_USED_KEY = "adviento_aslhy_hearts_used_v1";
+
+    const MAX_HEARTS = 5;
+    const HEART_REGEN_MS = 12 * 60 * 60 * 1000; // 12 horas
+    const GAME_DURATION_SECONDS = 35; // 35 segundos por minijuego
+    const MEMORY_TOTAL_PAIRS = 8;
 
     const DEFAULT_SUBTITLE = "Esta navidad te he preparado 25 sorpresas para recordarte lo mucho que te quiero <3";
     const DEFAULT_SIGNATURE = "Con cariño, Marcos";
@@ -711,6 +834,9 @@
       { id: "c3", title: "Vale por un masaje relajante 💆‍♀️", desc: "Sin límite de tiempo cuando estés cansada." }
     ];
 
+    // =========================================================================
+    // DECORACIONES Y DISEÑO DEL CALENDARIO
+    // =========================================================================
     const DECO_SVGS = {
       scooter: `<svg class="deco-3d w-12 h-11 absolute right-1.5 bottom-1.5" viewBox="0 0 64 56" fill="none">
         <rect x="12" y="14" width="12" height="10" rx="2" fill="#2E6F40"/>
@@ -826,6 +952,8 @@
 
     let openedDays = JSON.parse(localStorage.getItem(OPENED_KEY) || "{}");
     let wonCoupons = JSON.parse(localStorage.getItem(WON_COUPONS_KEY) || "[]");
+    let heartConsumedTimestamps = JSON.parse(localStorage.getItem(HEARTS_USED_KEY) || "[]");
+
     let isSupervisor = false;
     let currentEditingDay = null;
     let tempImageBase64 = "";
@@ -833,16 +961,110 @@
     let cloudEnabled = false;
     let openRevealTimer = null;
 
-    // Variables del Minijuego
+    // Variables compartidas de los Minijuegos
+    let selectedGameMode = "rain";
     let gameActive = false;
     let gameScore = 0;
     let gameCombo = 0;
-    let gameTimeLeft = 45;
+    let gameTimeLeft = GAME_DURATION_SECONDS;
     let gameTimerInterval = null;
     let gameSpawnInterval = null;
     let gameAnimFrame = null;
     let fallingItems = [];
 
+    // Variables Memorama
+    let memoryCards = [];
+    let memoryFlipped = [];
+    let memoryLocked = false;
+    let memoryMatchedPairs = 0;
+
+    // Variables Trineo
+    let sleighLane = 1;
+    let sleighItems = [];
+
+    // =========================================================================
+    // SISTEMA DE 5 CORAZONES (REGENERACIÓN CADA 12 HORAS)
+    // =========================================================================
+    function pruneExpiredHearts() {
+      const now = Date.now();
+      const valid = heartConsumedTimestamps.filter(ts => (now - ts) < HEART_REGEN_MS);
+      if (valid.length !== heartConsumedTimestamps.length) {
+        heartConsumedTimestamps = valid;
+        localStorage.setItem(HEARTS_USED_KEY, JSON.stringify(heartConsumedTimestamps));
+      }
+      return valid;
+    }
+
+    function getAvailableHeartsCount() {
+      const activeUsed = pruneExpiredHearts();
+      return Math.max(0, MAX_HEARTS - activeUsed.length);
+    }
+
+    async function consumeOneHeart() {
+      pruneExpiredHearts();
+      if (heartConsumedTimestamps.length < MAX_HEARTS) {
+        heartConsumedTimestamps.push(Date.now());
+        localStorage.setItem(HEARTS_USED_KEY, JSON.stringify(heartConsumedTimestamps));
+        if (cloudEnabled && db) {
+          try {
+            await db.collection("adviento_config").doc("general").set({
+              heartConsumedTimestamps: heartConsumedTimestamps
+            }, { merge: true });
+          } catch (e) {}
+        }
+      }
+      updateHeartsUI();
+    }
+
+    function formatDuration(ms) {
+      const totalSec = Math.max(0, Math.ceil(ms / 1000));
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function updateHeartsUI() {
+      const activeUsed = pruneExpiredHearts();
+      const available = Math.max(0, MAX_HEARTS - activeUsed.length);
+
+      const launcherCount = document.getElementById("launcher-hearts-count");
+      if (launcherCount) launcherCount.textContent = `${available}❤️`;
+
+      const row = document.getElementById("hearts-visual-row");
+      if (row) {
+        let html = "";
+        for (let i = 0; i < MAX_HEARTS; i++) {
+          html += i < available
+            ? `<span class="text-sm drop-shadow">❤️</span>`
+            : `<span class="text-sm opacity-30 grayscale">🤍</span>`;
+        }
+        row.innerHTML = html;
+      }
+
+      const timerLabel = document.getElementById("hearts-regen-timer");
+      if (timerLabel) {
+        if (available >= MAX_HEARTS) {
+          timerLabel.textContent = `${MAX_HEARTS}/${MAX_HEARTS} corazones listos`;
+        } else {
+          const oldestTs = Math.min(...activeUsed);
+          const remainingMs = HEART_REGEN_MS - (Date.now() - oldestTs);
+          timerLabel.textContent = `Siguiente ❤️ en ${formatDuration(remainingMs)}`;
+        }
+      }
+
+      const warnBox = document.getElementById("no-hearts-warning");
+      if (warnBox) {
+        if (available <= 0) warnBox.classList.remove("hidden");
+        else warnBox.classList.add("hidden");
+      }
+    }
+
+    setInterval(updateHeartsUI, 1000);
+
+    // =========================================================================
+    // NIEVE Y CONFETI
+    // =========================================================================
     function initSnowflakes() {
       const container = document.getElementById("snow-layer");
       const symbols = ["❄", "✦", "•", "✧"];
@@ -925,6 +1147,7 @@
         try { appState = { ...appState, ...JSON.parse(localSaved) }; } catch (e) {}
       }
       updateWalletBadge();
+      updateHeartsUI();
 
       if (!firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith("PEGA_AQUI")) {
         setBadge("Solo local", false);
@@ -954,6 +1177,11 @@
               wonCoupons = data.wonCoupons;
               localStorage.setItem(WON_COUPONS_KEY, JSON.stringify(wonCoupons));
               updateWalletBadge();
+            }
+            if (Array.isArray(data.heartConsumedTimestamps)) {
+              heartConsumedTimestamps = data.heartConsumedTimestamps;
+              localStorage.setItem(HEARTS_USED_KEY, JSON.stringify(heartConsumedTimestamps));
+              updateHeartsUI();
             }
             saveLocalCache();
             renderAll();
@@ -997,7 +1225,8 @@
             pin: appState.pin,
             couponTargetPoints: appState.couponTargetPoints,
             coupons: appState.coupons,
-            wonCoupons: wonCoupons
+            wonCoupons: wonCoupons,
+            heartConsumedTimestamps: heartConsumedTimestamps
           }, { merge: true });
         } catch (e) {
           alert("No se pudo guardar en la nube. Verifica las reglas de Firestore.");
@@ -1237,66 +1466,157 @@
     function closeLockedModal() { document.getElementById("locked-modal").classList.add("hidden"); }
 
     // =========================================================================
-    // MINIJUEGO DEL HOMBRE DE NIEVE: LLUVIA DE REGALOS
+    // CENTRO DE 3 MINIJUEGOS NAVIDEÑOS (35 SEGUNDOS + VELOCIDAD AUMENTADA)
     // =========================================================================
     function openSnowmanGame() {
       const target = appState.couponTargetPoints || 1000;
       document.getElementById("game-target-label").textContent = target;
-      document.getElementById("game-score").textContent = "0";
-      document.getElementById("game-timer").textContent = "45s";
-      document.getElementById("game-progress-bar").style.width = "0%";
-      document.getElementById("game-combo-badge").classList.add("hidden");
-      document.getElementById("game-start-overlay").classList.remove("hidden");
-      document.getElementById("game-over-overlay").classList.add("hidden");
-      clearArenaItems();
+      document.getElementById("menu-target-pts-rain").textContent = target;
+      document.getElementById("menu-target-pts-sleigh").textContent = target;
+      updateHeartsUI();
+      showArcadeMenu();
       document.getElementById("game-modal").classList.remove("hidden");
     }
 
     function closeSnowmanGame() {
-      stopSnowmanGameLoop();
+      stopAllMiniGames();
       document.getElementById("game-modal").classList.add("hidden");
     }
 
-    function clearArenaItems() {
-      fallingItems.forEach((it) => it.el && it.el.remove());
-      fallingItems = [];
+    function showArcadeMenu() {
+      stopAllMiniGames();
+      document.getElementById("arcade-modal-title").textContent = "Juegos Navideños ⛄";
+      document.getElementById("arcade-goal-subtitle").innerHTML = `Meta: <span class="font-bold text-[#F6D37A]">${appState.couponTargetPoints || 1000}</span> pts (o 8/8 pares en Memorama)`;
+      document.getElementById("btn-back-arcade").classList.add("hidden");
+      document.getElementById("arcade-menu-view").classList.remove("hidden");
+      document.getElementById("arcade-play-view").classList.add("hidden");
+      updateHeartsUI();
     }
 
-    function stopSnowmanGameLoop() {
+    function stopAllMiniGames() {
       gameActive = false;
       if (gameTimerInterval) clearInterval(gameTimerInterval);
       if (gameSpawnInterval) clearInterval(gameSpawnInterval);
       if (gameAnimFrame) cancelAnimationFrame(gameAnimFrame);
-      clearArenaItems();
+
+      fallingItems.forEach((it) => it.el && it.el.remove());
+      fallingItems = [];
+
+      sleighItems.forEach((it) => it.el && it.el.remove());
+      sleighItems = [];
+
+      document.getElementById("memory-board").classList.add("hidden");
+      document.getElementById("sleigh-board").classList.add("hidden");
     }
 
-    function startSnowmanGameLoop() {
-      stopSnowmanGameLoop();
+    function selectMiniGame(mode) {
+      selectedGameMode = mode;
+      stopAllMiniGames();
+      updateHeartsUI();
+
+      document.getElementById("arcade-menu-view").classList.add("hidden");
+      document.getElementById("arcade-play-view").classList.remove("hidden");
+      document.getElementById("btn-back-arcade").classList.remove("hidden");
+      document.getElementById("game-start-overlay").classList.remove("hidden");
+      document.getElementById("game-over-overlay").classList.add("hidden");
+      document.getElementById("game-progress-bar").style.width = "0%";
+      document.getElementById("game-combo-badge").classList.add("hidden");
+      document.getElementById("game-timer").textContent = `${GAME_DURATION_SECONDS}s`;
+
+      const emojiEl = document.getElementById("start-game-emoji");
+      const titleEl = document.getElementById("start-game-title");
+      const descEl = document.getElementById("start-game-desc");
+      const legendEl = document.getElementById("start-game-legend");
+      const goalSub = document.getElementById("arcade-goal-subtitle");
+      const hudLabel = document.getElementById("hud-score-label");
+      const hudVal = document.getElementById("game-score");
+
+      if (mode === "rain") {
+        document.getElementById("arcade-modal-title").textContent = "Lluvia de Regalos 🎁";
+        goalSub.innerHTML = `Meta: <span class="font-bold text-[#F6D37A]">${appState.couponTargetPoints || 1000}</span> pts en ${GAME_DURATION_SECONDS}s`;
+        hudLabel.textContent = "PUNTOS";
+        hudVal.textContent = "0";
+        emojiEl.textContent = "🎁";
+        titleEl.textContent = "¡Lluvia de Regalos!";
+        descEl.textContent = `Tienes ${GAME_DURATION_SECONDS} segundos a toda velocidad para atrapar los regalos que caen y esquivar los carbones.`;
+        legendEl.innerHTML = `
+          <div class="bg-[#3A0608] p-2 rounded-xl border border-[#EFE6D8]/15">🎁 Chico: <strong class="text-[#F6D37A]">+60</strong></div>
+          <div class="bg-[#3A0608] p-2 rounded-xl border border-[#EFE6D8]/15">🎀 Mediano: <strong class="text-[#F6D37A]">+110</strong></div>
+          <div class="bg-[#3A0608] p-2 rounded-xl border border-[#F6D37A]/40">👑 Dorado: <strong class="text-[#F6D37A]">+220</strong></div>
+          <div class="bg-[#3A0608] p-2 rounded-xl border border-red-500/40">🪨 Carbón: <strong class="text-red-400">-100</strong></div>
+        `;
+      } else if (mode === "memory") {
+        document.getElementById("arcade-modal-title").textContent = "Memorama Navideño 🃏";
+        goalSub.innerHTML = `Meta: <span class="font-bold text-[#F6D37A]">Encontrar los ${MEMORY_TOTAL_PAIRS} pares</span> en ${GAME_DURATION_SECONDS}s`;
+        hudLabel.textContent = "PARES";
+        hudVal.textContent = `0/${MEMORY_TOTAL_PAIRS}`;
+        emojiEl.textContent = "🃏";
+        titleEl.textContent = "¡Memorama Navideño!";
+        descEl.textContent = `Ganas el cupón si encuentras todos los pares (${MEMORY_TOTAL_PAIRS}/${MEMORY_TOTAL_PAIRS}) antes de que terminen los ${GAME_DURATION_SECONDS} segundos.`;
+        legendEl.innerHTML = `
+          <div class="col-span-2 bg-[#3A0608] p-2.5 rounded-xl border border-[#F6D37A]/40">
+            🏆 Condición de victoria: <strong class="text-[#F6D37A]">Completar los 8 pares</strong>
+          </div>
+          <div class="col-span-2 bg-[#3A0608] p-2 rounded-xl border border-[#EFE6D8]/15">
+            ⏱️ Tiempo límite: <strong class="text-white">${GAME_DURATION_SECONDS} segundos</strong>
+          </div>
+        `;
+      } else if (mode === "sleigh") {
+        document.getElementById("arcade-modal-title").textContent = "Trineo de Santa 🛷";
+        goalSub.innerHTML = `Meta: <span class="font-bold text-[#F6D37A]">${appState.couponTargetPoints || 1000}</span> pts en ${GAME_DURATION_SECONDS}s`;
+        hudLabel.textContent = "PUNTOS";
+        hudVal.textContent = "0";
+        emojiEl.textContent = "🛷";
+        titleEl.textContent = "¡Trineo de Santa!";
+        descEl.textContent = `Esquiva rápido entre los 3 carriles durante ${GAME_DURATION_SECONDS} segundos para recoger estrellas y regalos.`;
+        legendEl.innerHTML = `
+          <div class="bg-[#3A0608] p-2 rounded-xl border border-[#EFE6D8]/15">⭐ Estrella: <strong class="text-[#F6D37A]">+110</strong></div>
+          <div class="bg-[#3A0608] p-2 rounded-xl border border-[#F6D37A]/40">🎁 Regalo: <strong class="text-[#F6D37A]">+180</strong></div>
+          <div class="col-span-2 bg-[#3A0608] p-2 rounded-xl border border-red-500/40">🌲 Pino / Roca: <strong class="text-red-400">-120 pts</strong></div>
+        `;
+      }
+    }
+
+    function launchSelectedMiniGame() {
+      stopAllMiniGames();
       gameActive = true;
       gameScore = 0;
       gameCombo = 0;
-      gameTimeLeft = 45;
+      gameTimeLeft = GAME_DURATION_SECONDS;
 
-      document.getElementById("game-score").textContent = "0";
-      document.getElementById("game-timer").textContent = "45s";
       document.getElementById("game-progress-bar").style.width = "0%";
       document.getElementById("game-combo-badge").classList.add("hidden");
       document.getElementById("game-start-overlay").classList.add("hidden");
       document.getElementById("game-over-overlay").classList.add("hidden");
+      document.getElementById("game-timer").textContent = `${GAME_DURATION_SECONDS}s`;
 
+      if (selectedGameMode === "rain") {
+        document.getElementById("game-score").textContent = "0";
+        startRainGame();
+      } else if (selectedGameMode === "memory") {
+        document.getElementById("game-score").textContent = `0/${MEMORY_TOTAL_PAIRS}`;
+        startMemoryGame();
+      } else if (selectedGameMode === "sleigh") {
+        document.getElementById("game-score").textContent = "0";
+        startSleighGame();
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // JUEGO 1: LLUVIA DE REGALOS (35s · VELOCIDAD AUMENTADA)
+    // -------------------------------------------------------------------------
+    function startRainGame() {
       gameTimerInterval = setInterval(() => {
         if (!gameActive) return;
         gameTimeLeft--;
         document.getElementById("game-timer").textContent = gameTimeLeft + "s";
-        if (gameTimeLeft <= 0) {
-          finishSnowmanGame();
-        }
+        if (gameTimeLeft <= 0) finishMiniGame();
       }, 1000);
 
-      spawnFallingObject();
+      spawnRainObject();
       gameSpawnInterval = setInterval(() => {
-        if (gameActive) spawnFallingObject();
-      }, 520);
+        if (gameActive) spawnRainObject();
+      }, 370);
 
       let lastTime = performance.now();
       function step(now) {
@@ -1323,20 +1643,20 @@
       gameAnimFrame = requestAnimationFrame(step);
     }
 
-    function spawnFallingObject() {
+    function spawnRainObject() {
       const arena = document.getElementById("game-arena");
       const arenaW = arena.clientWidth || 340;
 
       const roll = Math.random();
       let typeObj;
-      if (roll < 0.24) {
-        typeObj = { kind: "coal", points: -100, size: 46, speed: 185 + Math.random() * 65, emoji: "🪨", bg: "bg-zinc-900/90 border-zinc-600" };
-      } else if (roll < 0.56) {
-        typeObj = { kind: "small", points: 50, size: 42, speed: 220 + Math.random() * 75, emoji: "🎁", bg: "bg-[#B5191D] border-[#EFE6D8]" };
-      } else if (roll < 0.86) {
-        typeObj = { kind: "medium", points: 100, size: 54, speed: 165 + Math.random() * 55, emoji: "🎀", bg: "bg-[#EFE6D8] border-[#B5191D]" };
+      if (roll < 0.22) {
+        typeObj = { kind: "coal", points: -100, size: 46, speed: 245 + Math.random() * 75, emoji: "🪨", bg: "bg-zinc-900/90 border-zinc-600" };
+      } else if (roll < 0.54) {
+        typeObj = { kind: "small", points: 60, size: 44, speed: 275 + Math.random() * 85, emoji: "🎁", bg: "bg-[#B5191D] border-[#EFE6D8]" };
+      } else if (roll < 0.85) {
+        typeObj = { kind: "medium", points: 110, size: 54, speed: 215 + Math.random() * 65, emoji: "🎀", bg: "bg-[#EFE6D8] border-[#B5191D]" };
       } else {
-        typeObj = { kind: "large", points: 200, size: 68, speed: 135 + Math.random() * 45, emoji: "👑", bg: "bg-gradient-to-br from-[#F6D37A] to-[#D48817] border-white shadow-[0_0_16px_rgba(246,211,122,0.7)]" };
+        typeObj = { kind: "large", points: 220, size: 68, speed: 190 + Math.random() * 55, emoji: "👑", bg: "bg-gradient-to-br from-[#F6D37A] to-[#D48817] border-white shadow-[0_0_16px_rgba(246,211,122,0.7)]" };
       }
 
       const el = document.createElement("button");
@@ -1349,17 +1669,15 @@
 
       const x = 12 + Math.random() * Math.max(40, arenaW - typeObj.size - 24);
       const itemData = {
-        el,
-        x,
-        y: -typeObj.size,
+        el, x, y: -typeObj.size,
         rot: (Math.random() - 0.5) * 20,
-        vRot: (Math.random() - 0.5) * 70,
+        vRot: (Math.random() - 0.5) * 85,
         speed: typeObj.speed,
         points: typeObj.points,
         kind: typeObj.kind
       };
 
-      const handleTap = (e) => {
+      el.addEventListener("pointerdown", (e) => {
         e.preventDefault();
         e.stopPropagation();
         if (!gameActive || itemData.collected) return;
@@ -1369,9 +1687,7 @@
         if (itemData.kind === "coal") {
           gameCombo = 0;
           document.getElementById("game-combo-badge").classList.add("hidden");
-          arena.classList.remove("tile-shake");
-          void arena.offsetWidth;
-          arena.classList.add("tile-shake");
+          shakeArena();
         } else {
           gameCombo++;
           if (gameCombo >= 4) {
@@ -1389,23 +1705,250 @@
         el.remove();
         const idx = fallingItems.indexOf(itemData);
         if (idx > -1) fallingItems.splice(idx, 1);
-      };
+      });
 
-      el.addEventListener("pointerdown", handleTap);
       arena.appendChild(el);
       fallingItems.push(itemData);
     }
 
+    // -------------------------------------------------------------------------
+    // JUEGO 2: MEMORAMA NAVIDEÑO (35s · GANA AL ACERTAR TODOS LOS 8 PARES)
+    // -------------------------------------------------------------------------
+    function startMemoryGame() {
+      memoryFlipped = [];
+      memoryLocked = false;
+      memoryMatchedPairs = 0;
+
+      const board = document.getElementById("memory-board");
+      board.innerHTML = "";
+      board.classList.remove("hidden");
+
+      const icons = ["🎅", "⛄", "🦌", "🎄", "🍪", "🔔", "🧦", "🕯️"];
+      const deck = [...icons, ...icons]
+        .map((icon, i) => ({ id: i, icon, sort: Math.random() }))
+        .sort((a, b) => a.sort - b.sort);
+
+      memoryCards = deck;
+
+      deck.forEach((cardData, idx) => {
+        const cardBtn = document.createElement("button");
+        cardBtn.type = "button";
+        cardBtn.className = "mem-card h-16 sm:h-20 w-full focus:outline-none";
+        cardBtn.innerHTML = `
+          <div class="mem-card-inner">
+            <div class="mem-face bg-gradient-to-br from-[#9E1418] to-[#520C0F] border-2 border-[#F6D37A]/50 shadow-md text-xl text-[#F6D37A]">
+              ✦
+            </div>
+            <div class="mem-face mem-back bg-[#EFE6D8] border-2 border-[#F6D37A] shadow-lg text-3xl">
+              ${cardData.icon}
+            </div>
+          </div>
+        `;
+        cardBtn.onclick = () => handleMemoryCardTap(idx, cardBtn);
+        board.appendChild(cardBtn);
+      });
+
+      gameTimerInterval = setInterval(() => {
+        if (!gameActive) return;
+        gameTimeLeft--;
+        document.getElementById("game-timer").textContent = gameTimeLeft + "s";
+        if (gameTimeLeft <= 0) finishMiniGame();
+      }, 1000);
+    }
+
+    function handleMemoryCardTap(idx, el) {
+      if (!gameActive || memoryLocked) return;
+      if (el.classList.contains("flipped") || el.classList.contains("matched")) return;
+
+      el.classList.add("flipped");
+      memoryFlipped.push({ idx, el, icon: memoryCards[idx].icon });
+
+      if (memoryFlipped.length === 2) {
+        memoryLocked = true;
+        const [first, second] = memoryFlipped;
+
+        if (first.icon === second.icon) {
+          setTimeout(() => {
+            first.el.classList.add("matched");
+            second.el.classList.add("matched");
+            memoryFlipped = [];
+            memoryLocked = false;
+            memoryMatchedPairs++;
+
+            updateMemoryHud();
+            const rect = second.el.getBoundingClientRect();
+            const arenaRect = document.getElementById("game-arena").getBoundingClientRect();
+            spawnFloatingText(rect.left - arenaRect.left + rect.width / 2, rect.top - arenaRect.top, "¡Par! ✓", "#F6D37A");
+
+            if (memoryMatchedPairs === MEMORY_TOTAL_PAIRS) {
+              setTimeout(() => finishMiniGame(), 240);
+            }
+          }, 160);
+        } else {
+          setTimeout(() => {
+            first.el.classList.remove("flipped");
+            second.el.classList.remove("flipped");
+            memoryFlipped = [];
+            memoryLocked = false;
+          }, 400);
+        }
+      }
+    }
+
+    function updateMemoryHud() {
+      document.getElementById("game-score").textContent = `${memoryMatchedPairs}/${MEMORY_TOTAL_PAIRS}`;
+      const pct = Math.min(100, Math.round((memoryMatchedPairs / MEMORY_TOTAL_PAIRS) * 100));
+      document.getElementById("game-progress-bar").style.width = pct + "%";
+    }
+
+    // -------------------------------------------------------------------------
+    // JUEGO 3: TRINEO DE SANTA (35s · 3 CARRILES · VELOCIDAD AUMENTADA)
+    // -------------------------------------------------------------------------
+    function startSleighGame() {
+      sleighLane = 1;
+      sleighItems = [];
+
+      const board = document.getElementById("sleigh-board");
+      board.classList.remove("hidden");
+      updateSleighVisualPosition();
+
+      const lanesContainer = document.getElementById("sleigh-lanes-container");
+      lanesContainer.onclick = (e) => {
+        if (!gameActive) return;
+        const rect = lanesContainer.getBoundingClientRect();
+        const relX = e.clientX - rect.left;
+        const targetLane = Math.min(2, Math.max(0, Math.floor((relX / rect.width) * 3)));
+        sleighLane = targetLane;
+        updateSleighVisualPosition();
+      };
+
+      gameTimerInterval = setInterval(() => {
+        if (!gameActive) return;
+        gameTimeLeft--;
+        document.getElementById("game-timer").textContent = gameTimeLeft + "s";
+        if (gameTimeLeft <= 0) finishMiniGame();
+      }, 1000);
+
+      spawnSleighObject();
+      gameSpawnInterval = setInterval(() => {
+        if (gameActive) spawnSleighObject();
+      }, 430);
+
+      let lastTime = performance.now();
+      function step(now) {
+        if (!gameActive) return;
+        const dt = (now - lastTime) / 1000;
+        lastTime = now;
+
+        const containerH = lanesContainer.clientHeight || 400;
+        const playerTop = containerH - 78;
+        const playerBottom = containerH - 12;
+
+        for (let i = sleighItems.length - 1; i >= 0; i--) {
+          const item = sleighItems[i];
+          item.y += item.speed * dt;
+          item.el.style.transform = `translate3d(0, ${item.y}px, 0)`;
+
+          const itemBottom = item.y + 46;
+          if (!item.hit && item.lane === sleighLane && itemBottom >= playerTop && item.y <= playerBottom) {
+            item.hit = true;
+            gameScore = Math.max(0, gameScore + item.points);
+            updateGameHud();
+
+            const arenaW = lanesContainer.clientWidth || 340;
+            const laneCenterX = (item.lane + 0.5) * (arenaW / 3);
+            spawnFloatingScore(laneCenterX, playerTop - 10, item.points);
+
+            if (item.points < 0) shakeArena();
+
+            item.el.remove();
+            sleighItems.splice(i, 1);
+            continue;
+          }
+
+          if (item.y > containerH + 30) {
+            item.el.remove();
+            sleighItems.splice(i, 1);
+          }
+        }
+        gameAnimFrame = requestAnimationFrame(step);
+      }
+      gameAnimFrame = requestAnimationFrame(step);
+    }
+
+    function moveSleigh(dir) {
+      if (!gameActive || selectedGameMode !== "sleigh") return;
+      sleighLane = Math.min(2, Math.max(0, sleighLane + dir));
+      updateSleighVisualPosition();
+    }
+
+    function updateSleighVisualPosition() {
+      const player = document.getElementById("santa-sleigh-player");
+      if (player) player.style.left = (sleighLane * 33.3333) + "%";
+    }
+
+    function spawnSleighObject() {
+      const lanesContainer = document.getElementById("sleigh-lanes-container");
+      const lane = Math.floor(Math.random() * 3);
+      const roll = Math.random();
+
+      let obj;
+      if (roll < 0.34) {
+        obj = { emoji: "🌲", points: -120, speed: 315, badge: "bg-zinc-900/90 border-red-400/50" };
+      } else if (roll < 0.74) {
+        obj = { emoji: "⭐", points: 110, speed: 295, badge: "bg-[#EFE6D8] border-[#F6D37A]" };
+      } else {
+        obj = { emoji: "🎁", points: 180, speed: 330, badge: "bg-[#B5191D] border-[#F6D37A]" };
+      }
+
+      const wrapper = document.createElement("div");
+      wrapper.style.left = (lane * 33.3333) + "%";
+      wrapper.className = "absolute top-0 w-1/3 flex justify-center pointer-events-none";
+      wrapper.innerHTML = `<div class="w-12 h-12 rounded-2xl border-2 ${obj.badge} flex items-center justify-center text-2xl shadow-lg">${obj.emoji}</div>`;
+
+      lanesContainer.appendChild(wrapper);
+      sleighItems.push({
+        el: wrapper,
+        lane,
+        y: -50,
+        speed: obj.speed,
+        points: obj.points,
+        hit: false
+      });
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (!gameActive || selectedGameMode !== "sleigh") return;
+      if (e.key === "ArrowLeft" || e.key === "a") moveSleigh(-1);
+      if (e.key === "ArrowRight" || e.key === "d") moveSleigh(1);
+    });
+
+    // -------------------------------------------------------------------------
+    // UTILIDADES HUD Y FINALIZACIÓN CON CORAZONES
+    // -------------------------------------------------------------------------
+    function shakeArena() {
+      const arena = document.getElementById("game-arena");
+      arena.classList.remove("tile-shake");
+      void arena.offsetWidth;
+      arena.classList.add("tile-shake");
+    }
+
     function spawnFloatingScore(x, y, delta) {
+      const text = delta > 0 ? `+${delta}` : `${delta}`;
+      const color = delta > 0 ? "#F6D37A" : "#FF6B6B";
+      spawnFloatingText(x, y, text, color);
+    }
+
+    function spawnFloatingText(x, y, text, color) {
       const arena = document.getElementById("game-arena");
       const tag = document.createElement("span");
       tag.className = "floating-score text-lg";
       tag.style.left = x + "px";
       tag.style.top = Math.max(20, y) + "px";
-      tag.style.color = delta > 0 ? "#F6D37A" : "#FF6B6B";
-      tag.textContent = delta > 0 ? `+${delta}` : `${delta}`;
+      tag.style.color = color;
+      tag.textContent = text;
       arena.appendChild(tag);
-      setTimeout(() => tag.remove(), 750);
+      setTimeout(() => tag.remove(), 700);
     }
 
     function updateGameHud() {
@@ -1415,56 +1958,78 @@
       document.getElementById("game-progress-bar").style.width = pct + "%";
     }
 
-    async function finishSnowmanGame() {
-      stopSnowmanGameLoop();
+    async function finishMiniGame() {
+      stopAllMiniGames();
       const target = appState.couponTargetPoints || 1000;
-      document.getElementById("gameover-score").textContent = gameScore;
+      const resultLine = document.getElementById("gameover-result-line");
+
+      let playerWon = false;
+      if (selectedGameMode === "memory") {
+        playerWon = memoryMatchedPairs === MEMORY_TOTAL_PAIRS;
+        resultLine.innerHTML = `Pares encontrados: <strong class="text-lg text-white">${memoryMatchedPairs} de ${MEMORY_TOTAL_PAIRS}</strong>`;
+      } else {
+        playerWon = gameScore >= target;
+        resultLine.innerHTML = `Tu puntuación final fue: <strong class="text-lg text-white">${gameScore}</strong> pts`;
+      }
 
       const wonBox = document.getElementById("won-coupon-box");
       const retryMsg = document.getElementById("gameover-retry-msg");
+      const heartsLeft = getAvailableHeartsCount();
 
-      if (gameScore >= target) {
-        const pool = (appState.coupons && appState.coupons.length > 0) ? appState.coupons : DEFAULT_COUPONS;
-        // Solo elegir cupones que NO haya ganado previamente (1 uso único por cupón)
-        const unowned = pool.filter(c =>
-          !wonCoupons.some(w => (w.couponId && w.couponId === c.id) || w.title === c.title)
-        );
-
-        if (unowned.length === 0) {
-          document.getElementById("gameover-emoji").textContent = "👑✨";
-          document.getElementById("gameover-title").textContent = "¡Récord increíble!";
+      if (playerWon) {
+        if (heartsLeft <= 0) {
+          document.getElementById("gameover-emoji").textContent = "❤️⏳";
+          document.getElementById("gameover-title").textContent = "¡Completaste el reto!";
           wonBox.classList.add("hidden");
-          retryMsg.textContent = "¡Ya ganaste todos los cupones disponibles! Revisa tu billetera en 'Mis Cupones'.";
+          retryMsg.textContent = "Ya ganaste el máximo de 5 cupones en las últimas 12 horas. Vuelve cuando se regenere un corazón ❤️ para reclamar otro premio.";
           retryMsg.classList.remove("hidden");
           launchConfetti();
         } else {
-          const chosen = unowned[Math.floor(Math.random() * unowned.length)];
+          const pool = (appState.coupons && appState.coupons.length > 0) ? appState.coupons : DEFAULT_COUPONS;
+          const unowned = pool.filter(c =>
+            !wonCoupons.some(w => (w.couponId && w.couponId === c.id) || w.title === c.title)
+          );
 
-          document.getElementById("gameover-emoji").textContent = "🏆🎉";
-          document.getElementById("gameover-title").textContent = "¡Felicidades, ganaste!";
-          document.getElementById("won-coupon-title").textContent = chosen.title;
-          document.getElementById("won-coupon-desc").textContent = chosen.desc || "Canjeable 1 sola vez con Marcos ❤️";
+          if (unowned.length === 0) {
+            document.getElementById("gameover-emoji").textContent = "👑✨";
+            document.getElementById("gameover-title").textContent = "¡Récord increíble!";
+            wonBox.classList.add("hidden");
+            retryMsg.textContent = "¡Ya ganaste todos los cupones disponibles! Revisa tu billetera en 'Mis Cupones'.";
+            retryMsg.classList.remove("hidden");
+            launchConfetti();
+          } else {
+            const chosen = unowned[Math.floor(Math.random() * unowned.length)];
 
-          wonBox.classList.remove("hidden");
-          retryMsg.classList.add("hidden");
+            document.getElementById("gameover-emoji").textContent = "🏆🎉";
+            document.getElementById("gameover-title").textContent = "¡Felicidades, ganaste!";
+            document.getElementById("won-coupon-title").textContent = chosen.title;
+            document.getElementById("won-coupon-desc").textContent = chosen.desc || "Canjeable 1 sola vez con Marcos ❤️";
 
-          wonCoupons.unshift({
-            id: "won_" + Date.now(),
-            couponId: chosen.id,
-            title: chosen.title,
-            desc: chosen.desc || "",
-            date: new Date().toLocaleDateString("es-MX", { day: "numeric", month: "short" }),
-            redeemed: false,
-            redeemedAt: null
-          });
-          await saveWonCoupons();
-          launchConfetti();
+            wonBox.classList.remove("hidden");
+            retryMsg.classList.add("hidden");
+
+            wonCoupons.unshift({
+              id: "won_" + Date.now(),
+              couponId: chosen.id,
+              title: chosen.title,
+              desc: chosen.desc || "",
+              date: new Date().toLocaleDateString("es-MX", { day: "numeric", month: "short" }),
+              redeemed: false,
+              redeemedAt: null
+            });
+
+            await consumeOneHeart();
+            await saveWonCoupons();
+            launchConfetti();
+          }
         }
       } else {
         document.getElementById("gameover-emoji").textContent = "⛄❄️";
-        document.getElementById("gameover-title").textContent = "¡Buen intento!";
+        document.getElementById("gameover-title").textContent = "¡Se acabó el tiempo!";
         wonBox.classList.add("hidden");
-        retryMsg.textContent = "Te faltaron algunos puntos para el cupón. ¡Inténtalo de nuevo, tú puedes!";
+        retryMsg.textContent = selectedGameMode === "memory"
+          ? `Debes encontrar todos los ${MEMORY_TOTAL_PAIRS} pares antes de los ${GAME_DURATION_SECONDS}s para ganar. ¡No perdiste ningún corazón ❤️!`
+          : `Necesitas ${target} puntos en ${GAME_DURATION_SECONDS}s para ganar un cupón. ¡No perdiste ningún corazón ❤️, inténtalo de nuevo!`;
         retryMsg.classList.remove("hidden");
       }
 
@@ -1472,7 +2037,7 @@
     }
 
     // =========================================================================
-    // BILLETERA DE CUPONES (ASLY) Y GESTOR DE CUPONES (SUPERVISOR)
+    // BILLETERA DE CUPONES Y GESTOR DE CUPONES (SUPERVISOR)
     // =========================================================================
     function updateWalletBadge() {
       const badge = document.getElementById("wallet-count-badge");
@@ -1482,6 +2047,28 @@
     }
 
     function openCouponsWalletModal() {
+      const pool = (appState.coupons && appState.coupons.length > 0) ? appState.coupons : DEFAULT_COUPONS;
+      const totalAvailable = Math.max(pool.length, wonCoupons.length);
+      const earnedCount = wonCoupons.length;
+      const remainingCount = Math.max(0, totalAvailable - earnedCount);
+      const progressPct = totalAvailable > 0 ? Math.min(100, Math.round((earnedCount / totalAvailable) * 100)) : 0;
+
+      const summaryEl = document.getElementById("wallet-collection-summary");
+      summaryEl.innerHTML = `
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="text-[11px] font-bold text-[#EFE6D8]/85 uppercase tracking-wide">Colección desbloqueada</span>
+          <span class="font-festive text-sm font-black text-[#F6D37A]">${earnedCount} de ${totalAvailable}</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-[#3A0608] overflow-hidden border border-[#F6D37A]/20 mb-1.5">
+          <div class="h-full bg-gradient-to-r from-[#B5191D] via-[#F6D37A] to-emerald-400 transition-all duration-300" style="width: ${progressPct}%"></div>
+        </div>
+        <p class="text-[11px] text-center font-semibold ${remainingCount === 0 ? "text-emerald-300" : "text-[#EFE6D8]/75"}">
+          ${remainingCount === 0
+            ? "¡Felicidades! Ya conseguiste todos los cupones disponibles 🎉"
+            : `Te ${remainingCount === 1 ? "falta" : "faltan"} <strong class="text-[#F6D37A]">${remainingCount}</strong> ${remainingCount === 1 ? "cupón" : "cupones"} por descubrir`}
+        </p>
+      `;
+
       const list = document.getElementById("wallet-list");
       list.innerHTML = "";
 
@@ -1490,7 +2077,7 @@
           <div class="py-8 text-center text-xs text-[#EFE6D8]/75 bg-[#260506]/60 rounded-2xl border border-dashed border-[#F6D37A]/25 p-4">
             <p class="text-3xl mb-2">⛄</p>
             <p class="font-bold text-[#EFE6D8] mb-1">Aún no tienes cupones</p>
-            <p>Toca al hombre de nieve en la esquina y junta ${appState.couponTargetPoints || 1000} puntos para ganar tu primer cupón.</p>
+            <p>Toca al hombre de nieve en la esquina y supera alguno de los 3 minijuegos de ${GAME_DURATION_SECONDS}s para ganar tu primer cupón.</p>
           </div>
         `;
       } else {
