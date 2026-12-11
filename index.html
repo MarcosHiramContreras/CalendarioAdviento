@@ -407,11 +407,11 @@
     </svg>
   </button>
 
-  <!-- MODAL CENTRO DE MINIJUEGOS NAVIDEÑOS (3 JUEGOS DE 35s + 5 CORAZONES) -->
+  <!-- MODAL CENTRO DE MINIJUEGOS NAVIDEÑOS (3 JUEGOS DE 35s + VIDAS SE PIERDEN AL PERDER + LÍMITE 5 CUPONES/DÍA) -->
   <div id="game-modal" class="hidden fixed inset-0 z-[60] bg-black/90 backdrop-blur-md flex items-center justify-center p-3">
-    <div class="modal-animate relative bg-[#3A0608] border-2 border-[#F6D37A]/50 rounded-3xl max-w-md w-full h-[88vh] max-h-[680px] flex flex-col overflow-hidden shadow-2xl">
+    <div class="modal-animate relative bg-[#3A0608] border-2 border-[#F6D37A]/50 rounded-3xl max-w-md w-full h-[90vh] max-h-[700px] flex flex-col overflow-hidden shadow-2xl">
       
-      <!-- Header con selector de volver y corazones -->
+      <!-- Header con selector de volver -->
       <div class="px-4 py-2.5 bg-[#260506] border-b border-[#F6D37A]/25 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <button type="button" id="btn-back-arcade" onclick="showArcadeMenu()" class="hidden px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[#F6D37A] text-[11px] font-bold">
@@ -425,22 +425,30 @@
         <button type="button" onclick="closeSnowmanGame()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-[#EFE6D8] font-bold text-lg flex items-center justify-center">×</button>
       </div>
 
-      <!-- Barra de Corazones (Máx 5 cada 12h) -->
-      <div class="px-4 py-2 bg-[#2F0608] border-b border-[#F6D37A]/20 flex items-center justify-between text-xs">
-        <div class="flex items-center gap-1" id="hearts-visual-row" title="Corazones para ganar cupones (se regeneran cada 12h)"></div>
-        <span id="hearts-regen-timer" class="text-[10px] font-bold text-[#F6D37A]/90">
-          5/5 disponibles
-        </span>
+      <!-- Barra de Vidas (Máx 5, se pierden solo al perder el juego, regeneran cada 1h) + Cupones restantes hoy -->
+      <div class="px-4 py-2 bg-[#2F0608] border-b border-[#F6D37A]/20 flex flex-col gap-1.5 text-xs">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1" id="hearts-visual-row" title="Vidas disponibles (se pierden solo si no ganas; regeneran cada 1 hora)"></div>
+          <span id="hearts-regen-timer" class="text-[10px] font-bold text-[#F6D37A]/90">
+            5/5 vidas listas
+          </span>
+        </div>
+        <div class="flex items-center justify-between pt-1 border-t border-white/10">
+          <span class="text-[10px] text-[#EFE6D8]/80 font-semibold">🎟️ Cupones por ganar hoy:</span>
+          <span id="daily-coupons-remaining-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-[#B5191D]/80 text-[#F6D37A] border border-[#F6D37A]/35 font-extrabold">
+            5 de 5 restantes
+          </span>
+        </div>
       </div>
 
       <!-- VISTA 1: MENÚ DE SELECCIÓN DE LOS 3 MINIJUEGOS -->
       <div id="arcade-menu-view" class="flex-1 overflow-y-auto p-4 space-y-3" style="background: radial-gradient(circle at 50% 20%, #5C0B0E 0%, #2B0507 100%);">
         <div class="p-3 rounded-2xl bg-[#260506]/80 border border-[#F6D37A]/25 text-center">
           <p class="text-xs text-[#EFE6D8]/90 leading-snug">
-            Tienes <strong class="text-[#F6D37A]">35 segundos</strong> en cada juego para cumplir el reto rápido y ganar un cupón sorpresa.
+            Supera cualquier reto de <strong class="text-[#F6D37A]">35 segundos</strong> para participar por un cupón sorpresa.
           </p>
-          <p class="text-[10px] text-[#EFE6D8]/65 mt-1">
-            Cada cupón ganado usa 1 ❤️ (máx. 5 cupones cada 12 horas). Si pierdes, ¡no pierdes corazón!
+          <p class="text-[10px] text-[#EFE6D8]/70 mt-1 leading-snug">
+            Solo pierdes <strong>1 ❤️</strong> si no logras ganar (se regenera cada <strong>1 hora</strong>). Al ganar, la suerte decide si te toca cupón (máx. <strong>5 al día</strong>).
           </p>
         </div>
 
@@ -528,12 +536,16 @@
             <p id="start-game-desc" class="text-xs text-[#EFE6D8]/85 mb-4 leading-relaxed max-w-xs"></p>
             <div id="start-game-legend" class="grid grid-cols-2 gap-2 w-full max-w-xs text-[11px] mb-4"></div>
             
-            <div id="no-hearts-warning" class="hidden mb-3 px-3 py-2 rounded-xl bg-amber-950/90 border border-amber-400/50 text-amber-200 text-[11px] leading-snug max-w-xs">
-              ❤️ Ya usaste tus 5 corazones de las últimas 12 horas. ¡Puedes jugar por diversión, o esperar a que se regenere un corazón para ganar otro cupón!
+            <div id="no-hearts-warning" class="hidden mb-3 px-3 py-2 rounded-xl bg-red-950/90 border border-red-400/50 text-red-200 text-[11px] leading-snug max-w-xs">
+              ❤️ No te quedan vidas en este momento. Espera a que se regenere una vida (cada 1 hora) para volver a jugar.
             </div>
 
-            <button type="button" onclick="launchSelectedMiniGame()" class="w-full max-w-xs py-3 rounded-2xl bg-[#EFE6D8] hover:bg-white text-[#7E0B0E] font-extrabold text-sm shadow-xl transition transform active:scale-95">
-              ¡Empezar (35s)!
+            <div id="daily-limit-warning" class="hidden mb-3 px-3 py-2 rounded-xl bg-amber-950/90 border border-amber-400/50 text-amber-200 text-[11px] leading-snug max-w-xs">
+              🎟️ Ya ganaste tus <strong>5 cupones máximos de hoy</strong>. Puedes seguir jugando por diversión, pero los nuevos cupones estarán disponibles mañana.
+            </div>
+
+            <button type="button" id="btn-launch-minigame" onclick="launchSelectedMiniGame()" class="w-full max-w-xs py-3 rounded-2xl bg-[#EFE6D8] hover:bg-white text-[#7E0B0E] font-extrabold text-sm shadow-xl transition transform active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed">
+              ¡Jugar!
             </button>
           </div>
 
@@ -546,20 +558,20 @@
             <!-- Cupón ganado -->
             <div id="won-coupon-box" class="hidden w-full max-w-xs mb-4 p-4 rounded-2xl bg-gradient-to-br from-[#EFE6D8] to-[#DFD2BE] text-[#7E0B0E] border-2 border-[#F6D37A] shadow-2xl relative">
               <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#B5191D] text-white text-[9px] font-black uppercase tracking-wider mb-1.5">
-                🎟️ ¡CUPÓN DE 1 SOLO USO! (-1 ❤️)
+                🎟️ ¡CUPÓN DE 1 SOLO USO!
               </span>
               <h5 id="won-coupon-title" class="font-festive text-lg font-black leading-snug">Vale</h5>
               <p id="won-coupon-desc" class="text-xs text-[#7E0B0E]/85 mt-1 font-medium"></p>
-              <p class="text-[10px] text-[#7E0B0E]/60 mt-2 font-bold">Guardado en "Mis Cupones" ✓</p>
+              <p id="won-coupon-daily-note" class="text-[10px] text-[#7E0B0E]/75 mt-2 font-bold">Guardado en "Mis Cupones" ✓</p>
             </div>
 
-            <p id="gameover-retry-msg" class="hidden text-xs text-[#EFE6D8]/85 mb-4 max-w-xs leading-relaxed"></p>
+            <p id="gameover-retry-msg" class="hidden text-xs text-[#EFE6D8]/90 mb-4 max-w-xs leading-relaxed bg-[#3A0608]/80 p-3 rounded-xl border border-[#F6D37A]/25"></p>
 
             <div class="flex gap-2 w-full max-w-xs">
               <button type="button" onclick="showArcadeMenu()" class="flex-1 py-2.5 rounded-xl bg-white/10 text-[#EFE6D8] font-bold text-xs">
                 Otros juegos
               </button>
-              <button type="button" onclick="launchSelectedMiniGame()" class="flex-1 py-2.5 rounded-xl bg-[#EFE6D8] text-[#7E0B0E] font-extrabold text-xs">
+              <button type="button" id="btn-retry-minigame" onclick="launchSelectedMiniGame()" class="flex-1 py-2.5 rounded-xl bg-[#EFE6D8] text-[#7E0B0E] font-extrabold text-xs disabled:opacity-40">
                 Jugar otra vez
               </button>
             </div>
@@ -626,11 +638,11 @@
         <button type="button" onclick="closeAdminCouponsModal()" class="text-[#EFE6D8]/70 hover:text-white text-xl">×</button>
       </div>
 
-      <!-- Control rápido de corazones dentro de Supervisor -->
+      <!-- Control rápido de vidas dentro de Supervisor -->
       <div class="mb-3 p-2.5 rounded-xl bg-[#220405] border border-rose-400/30 flex items-center justify-between gap-2">
         <div>
-          <p class="text-[11px] font-bold text-[#EFE6D8]">Corazones de juego: <span id="admin-hearts-status" class="text-[#F6D37A]">5/5 ❤️</span></p>
-          <p class="text-[10px] text-[#EFE6D8]/60">Restaura los 5 intentos al instante</p>
+          <p class="text-[11px] font-bold text-[#EFE6D8]">Vidas disponibles: <span id="admin-hearts-status" class="text-[#F6D37A]">5/5 ❤️</span></p>
+          <p class="text-[10px] text-[#EFE6D8]/60">Regeneran cada 1h · Restaura 5/5 ahora</p>
         </div>
         <button type="button" onclick="resetHeartsFromSupervisor()" class="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-600 text-white font-extrabold text-[11px] shrink-0 transition">
           ❤️ Reiniciar
@@ -818,6 +830,9 @@
     </div>
   </div>
 
+  <!-- Música de fondo para los minijuegos -->
+  <audio id="minigame-music" src="musica.mp3" loop preload="auto"></audio>
+
   <!-- Firebase SDKs -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -840,12 +855,102 @@
     const STORAGE_KEY = "adviento_aslhy_v3";
     const OPENED_KEY = "adviento_aslhy_opened_v3";
     const WON_COUPONS_KEY = "adviento_aslhy_won_coupons_v1";
-    const HEARTS_USED_KEY = "adviento_aslhy_hearts_used_v1";
+    const HEARTS_USED_KEY = "adviento_aslhy_hearts_used_v2";
 
     const MAX_HEARTS = 5;
-    const HEART_REGEN_MS = 12 * 60 * 60 * 1000; // 12 horas
-    const GAME_DURATION_SECONDS = 35; // 35 segundos por minijuego
+    const HEART_REGEN_MS = 60 * 60 * 1000; // 1 hora por vida perdida
+    const MAX_DAILY_COUPONS = 5; // Máximo 5 cupones ganados al día
+    const COUPON_WIN_CHANCE = 0.55; // 55% de probabilidad de ganar cupón al superar el reto
+    const GAME_DURATION_SECONDS = 35;
     const MEMORY_TOTAL_PAIRS = 8;
+
+    // =========================================================================
+    // AUDIO CON EFECTO FADE-IN / FADE-OUT PARA MINIJUEGOS
+    // =========================================================================
+    let musicFadeInterval = null;
+    const TARGET_MUSIC_VOLUME = 0.65;
+
+    function playMinigameMusicWithFade(durationMs = 900) {
+      const audio = document.getElementById("minigame-music");
+      if (!audio) return;
+
+      if (musicFadeInterval) clearInterval(musicFadeInterval);
+
+      audio.volume = 0;
+      audio.currentTime = 0;
+
+      const playPromise = audio.play();
+      if (playPromise !== undefined) {
+        playPromise.catch((err) => {
+          console.warn("No se pudo iniciar el audio:", err);
+        });
+      }
+
+      const stepTime = 40;
+      const steps = Math.max(1, Math.floor(durationMs / stepTime));
+      const volumeStep = TARGET_MUSIC_VOLUME / steps;
+
+      musicFadeInterval = setInterval(() => {
+        if (audio.volume + volumeStep >= TARGET_MUSIC_VOLUME) {
+          audio.volume = TARGET_MUSIC_VOLUME;
+          clearInterval(musicFadeInterval);
+          musicFadeInterval = null;
+        } else {
+          audio.volume = Math.min(TARGET_MUSIC_VOLUME, audio.volume + volumeStep);
+        }
+      }, stepTime);
+    }
+
+    function stopMinigameMusicWithFade(durationMs = 800) {
+      const audio = document.getElementById("minigame-music");
+      if (!audio || audio.paused) return;
+
+      if (musicFadeInterval) clearInterval(musicFadeInterval);
+
+      const stepTime = 40;
+      const steps = Math.max(1, Math.floor(durationMs / stepTime));
+      const volumeStep = audio.volume / steps;
+
+      musicFadeInterval = setInterval(() => {
+        if (audio.volume - volumeStep <= 0.01) {
+          audio.volume = 0;
+          audio.pause();
+          audio.currentTime = 0;
+          clearInterval(musicFadeInterval);
+          musicFadeInterval = null;
+        } else {
+          audio.volume = Math.max(0, audio.volume - volumeStep);
+        }
+      }, stepTime);
+    }
+
+    const NO_COUPON_FUN_MESSAGES = [
+      {
+        emoji: "🦌💨",
+        title: "¡Casi! El trineo pasó de largo...",
+        body: "Superaste el reto como toda una pro (conservas tus ❤️), pero los renos iban demasiado rápido y se llevaron el cupón. ¡Suerte para la próxima!"
+      },
+      {
+        emoji: "🎄📦",
+        title: "¡Caja vacía esta vez!",
+        body: "Abriste el regalo dorado y no perdiste vidas, pero solo tenía confeti navideño y un abrazo virtual de Marcos. ¡Vuelve a intentarlo!"
+      },
+      {
+        emoji: "🍪🥛",
+        title: "¡Santa estaba comiendo galletas!",
+        body: "Ganaste la partida y mantienes tus ❤️, pero Santa se distrajo con un vaso de leche y olvidó sellar tu vale. ¡Inténtalo de nuevo!"
+      },
+      {
+        emoji: "🧝‍♂️✨",
+        title: "¡Los duendes escondieron el cupón!",
+        body: "Qué buena puntuación (no pierdes vidas), pero un duende travieso guardó este premio para la siguiente ronda. ¡Suerte para la próxima!"
+      },
+      {
+        emoji: "❄️🧤",
+        title: "¡Congelado por poquito!",
+        body: "Completaste el desafío y sigues con tus ❤️ intactos, aunque este cofre estaba cubierto de escarcha y no soltó cupón. ¡Sigue intentando!"
+      }
+    ];
 
     const DEFAULT_SUBTITLE = "Esta navidad te he preparado 25 sorpresas para recordarte lo mucho que te quiero <3";
     const DEFAULT_SIGNATURE = "Con cariño, Marcos";
@@ -1023,8 +1128,28 @@
     let sleighItems = [];
 
     // =========================================================================
-    // SISTEMA DE 5 CORAZONES (REGENERACIÓN CADA 12 HORAS + REINICIO SUPERVISOR)
+    // SISTEMA DE 5 VIDAS (SE PIERDEN AL NO GANAR, REGENERACIÓN CADA 1 HORA)
+    // Y LÍMITE DE 5 CUPONES GANADOS AL DÍA
     // =========================================================================
+    function getTodayDateKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function getTodayWonCouponsCount() {
+      if (!Array.isArray(wonCoupons)) return 0;
+      const todayKey = getTodayDateKey();
+      const todayShort = new Date().toLocaleDateString("es-MX", { day: "numeric", month: "short" });
+      return wonCoupons.filter(w => {
+        if (w.dayKey) return w.dayKey === todayKey;
+        return w.date === todayShort;
+      }).length;
+    }
+
+    function getRemainingDailyCoupons() {
+      return Math.max(0, MAX_DAILY_COUPONS - getTodayWonCouponsCount());
+    }
+
     function pruneExpiredHearts() {
       if (!Array.isArray(heartConsumedTimestamps)) {
         heartConsumedTimestamps = [];
@@ -1061,7 +1186,7 @@
     }
 
     async function resetHeartsFromSupervisor() {
-      if (!confirm("¿Reiniciar los corazones a 5/5 ahora mismo?")) return;
+      if (!confirm("¿Reiniciar las vidas a 5/5 ahora mismo?")) return;
       heartConsumedTimestamps = [];
       try { localStorage.setItem(HEARTS_USED_KEY, JSON.stringify([])); } catch (e) {}
       updateHeartsUI();
@@ -1072,24 +1197,24 @@
             heartConsumedTimestamps: []
           }, { merge: true });
         } catch (e) {
-          console.error("Error reiniciando corazones en nube:", e);
+          console.error("Error reiniciando vidas en nube:", e);
         }
       }
-      alert("¡Corazones reiniciados a 5/5 ❤️!");
+      alert("¡Vidas reiniciadas a 5/5 ❤️!");
     }
 
     function formatDuration(ms) {
       const totalSec = Math.max(0, Math.ceil(ms / 1000));
-      const h = Math.floor(totalSec / 3600);
-      const m = Math.floor((totalSec % 3600) / 60);
+      const m = Math.floor(totalSec / 60);
       const s = totalSec % 60;
-      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
     }
 
     function updateHeartsUI() {
       try {
         const activeUsed = pruneExpiredHearts();
         const available = Math.max(0, MAX_HEARTS - activeUsed.length);
+        const remainingDaily = getRemainingDailyCoupons();
 
         const launcherCount = document.getElementById("launcher-hearts-count");
         if (launcherCount) launcherCount.textContent = `${available}❤️`;
@@ -1111,11 +1236,22 @@
         const timerLabel = document.getElementById("hearts-regen-timer");
         if (timerLabel) {
           if (available >= MAX_HEARTS) {
-            timerLabel.textContent = `${MAX_HEARTS}/${MAX_HEARTS} corazones listos`;
+            timerLabel.textContent = `${MAX_HEARTS}/${MAX_HEARTS} vidas listas`;
           } else {
             const oldestTs = Math.min(...activeUsed);
             const remainingMs = HEART_REGEN_MS - (Date.now() - oldestTs);
             timerLabel.textContent = `Siguiente ❤️ en ${formatDuration(remainingMs)}`;
+          }
+        }
+
+        const dailyBadge = document.getElementById("daily-coupons-remaining-badge");
+        if (dailyBadge) {
+          if (remainingDaily > 0) {
+            dailyBadge.textContent = `${remainingDaily} de ${MAX_DAILY_COUPONS} restantes`;
+            dailyBadge.className = "text-[10px] px-2 py-0.5 rounded-full bg-[#B5191D]/80 text-[#F6D37A] border border-[#F6D37A]/35 font-extrabold";
+          } else {
+            dailyBadge.textContent = `0 de ${MAX_DAILY_COUPONS} (Límite diario alcanzado)`;
+            dailyBadge.className = "text-[10px] px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300 border border-white/15 font-bold";
           }
         }
 
@@ -1124,8 +1260,26 @@
           if (available <= 0) warnBox.classList.remove("hidden");
           else warnBox.classList.add("hidden");
         }
+
+        const dailyWarnBox = document.getElementById("daily-limit-warning");
+        if (dailyWarnBox) {
+          if (remainingDaily <= 0 && available > 0) dailyWarnBox.classList.remove("hidden");
+          else dailyWarnBox.classList.add("hidden");
+        }
+
+        const launchBtn = document.getElementById("btn-launch-minigame");
+        if (launchBtn) {
+          launchBtn.disabled = available <= 0;
+          launchBtn.textContent = available <= 0 ? "Sin vidas ❤️ (Espera 1h)" : "¡Jugar!";
+        }
+
+        const retryBtn = document.getElementById("btn-retry-minigame");
+        if (retryBtn) {
+          retryBtn.disabled = available <= 0;
+          retryBtn.textContent = available <= 0 ? "Sin vidas ❤️" : "Jugar otra vez";
+        }
       } catch (err) {
-        console.error("Error actualizando corazones:", err);
+        console.error("Error actualizando vidas:", err);
       }
     }
 
@@ -1313,6 +1467,7 @@
         console.error("Error guardando cupones en localStorage:", e);
       }
       updateWalletBadge();
+      updateHeartsUI();
       if (cloudEnabled && db) {
         db.collection("adviento_config").doc("general").set({
           wonCoupons: wonCoupons
@@ -1540,7 +1695,7 @@
     function closeLockedModal() { document.getElementById("locked-modal").classList.add("hidden"); }
 
     // =========================================================================
-    // CENTRO DE 3 MINIJUEGOS NAVIDEÑOS (35 SEGUNDOS + VELOCIDAD AUMENTADA)
+    // CENTRO DE 3 MINIJUEGOS NAVIDEÑOS (35s + VIDAS SE PIERDEN AL PERDER + SUERTE + 5/DÍA)
     // =========================================================================
     function openSnowmanGame() {
       const gameModal = document.getElementById("game-modal");
@@ -1563,11 +1718,13 @@
 
     function closeSnowmanGame() {
       stopAllMiniGames();
+      stopMinigameMusicWithFade(500);
       document.getElementById("game-modal").classList.add("hidden");
     }
 
     function showArcadeMenu() {
       stopAllMiniGames();
+      stopMinigameMusicWithFade(500);
       document.getElementById("arcade-modal-title").textContent = "Juegos Navideños ⛄";
       document.getElementById("arcade-goal-subtitle").innerHTML = `Meta: <span class="font-bold text-[#F6D37A]">${appState.couponTargetPoints || 1000}</span> pts (o 8/8 pares en Memorama)`;
       document.getElementById("btn-back-arcade").classList.add("hidden");
@@ -1635,10 +1792,10 @@
         hudVal.textContent = `0/${MEMORY_TOTAL_PAIRS}`;
         emojiEl.textContent = "🃏";
         titleEl.textContent = "¡Memorama Navideño!";
-        descEl.textContent = `Ganas el cupón si encuentras todos los pares (${MEMORY_TOTAL_PAIRS}/${MEMORY_TOTAL_PAIRS}) antes de que terminen los ${GAME_DURATION_SECONDS} segundos.`;
+        descEl.textContent = `Supera el reto encontrando todos los pares (${MEMORY_TOTAL_PAIRS}/${MEMORY_TOTAL_PAIRS}) antes de que terminen los ${GAME_DURATION_SECONDS} segundos.`;
         legendEl.innerHTML = `
           <div class="col-span-2 bg-[#3A0608] p-2.5 rounded-xl border border-[#F6D37A]/40">
-            🏆 Condición de victoria: <strong class="text-[#F6D37A]">Completar los 8 pares</strong>
+            🏆 Meta del juego: <strong class="text-[#F6D37A]">Completar los 8 pares</strong>
           </div>
           <div class="col-span-2 bg-[#3A0608] p-2 rounded-xl border border-[#EFE6D8]/15">
             ⏱️ Tiempo límite: <strong class="text-white">${GAME_DURATION_SECONDS} segundos</strong>
@@ -1661,6 +1818,11 @@
     }
 
     function launchSelectedMiniGame() {
+      if (getAvailableHeartsCount() <= 0) {
+        updateHeartsUI();
+        return;
+      }
+
       stopAllMiniGames();
       gameActive = true;
       gameScore = 0;
@@ -1672,6 +1834,9 @@
       document.getElementById("game-start-overlay").classList.add("hidden");
       document.getElementById("game-over-overlay").classList.add("hidden");
       document.getElementById("game-timer").textContent = `${GAME_DURATION_SECONDS}s`;
+
+      // Inicia musica.mp3 con fade-in de 0.9 segundos
+      playMinigameMusicWithFade(900);
 
       if (selectedGameMode === "rain") {
         document.getElementById("game-score").textContent = "0";
@@ -2007,7 +2172,7 @@
     });
 
     // -------------------------------------------------------------------------
-    // UTILIDADES HUD Y FINALIZACIÓN CON CORAZONES
+    // UTILIDADES HUD Y FINALIZACIÓN (PIERDE VIDA AL NO GANAR + SUERTE + 5/DÍA)
     // -------------------------------------------------------------------------
     function shakeArena() {
       const arena = document.getElementById("game-arena");
@@ -2043,6 +2208,9 @@
 
     function finishMiniGame() {
       stopAllMiniGames();
+      // Detiene musica.mp3 suavemente en 0.8 segundos
+      stopMinigameMusicWithFade(800);
+
       const target = appState.couponTargetPoints || 1000;
       const resultLine = document.getElementById("gameover-result-line");
 
@@ -2057,14 +2225,15 @@
 
       const wonBox = document.getElementById("won-coupon-box");
       const retryMsg = document.getElementById("gameover-retry-msg");
-      const heartsLeft = getAvailableHeartsCount();
+      const remainingDaily = getRemainingDailyCoupons();
 
       if (playerWon) {
-        if (heartsLeft <= 0) {
-          document.getElementById("gameover-emoji").textContent = "❤️⏳";
-          document.getElementById("gameover-title").textContent = "¡Completaste el reto!";
+        // Al ganar NO se pierde ninguna vida ❤️
+        if (remainingDaily <= 0) {
+          document.getElementById("gameover-emoji").textContent = "🎟️✨";
+          document.getElementById("gameover-title").textContent = "¡Reto superado!";
           wonBox.classList.add("hidden");
-          retryMsg.textContent = "Ya ganaste el máximo de 5 cupones en las últimas 12 horas. Vuelve cuando se regenere un corazón ❤️ para reclamar otro premio.";
+          retryMsg.textContent = `¡Excelente partida! Conservas tus vidas ❤️, pero ya ganaste tus ${MAX_DAILY_COUPONS} cupones máximos por hoy. Vuelve mañana para seguir desbloqueando más premios.`;
           retryMsg.classList.remove("hidden");
           launchConfetti();
         } else {
@@ -2076,49 +2245,70 @@
 
           if (unowned.length === 0) {
             document.getElementById("gameover-emoji").textContent = "👑✨";
-            document.getElementById("gameover-title").textContent = "¡Récord increíble!";
+            document.getElementById("gameover-title").textContent = "¡Colección completa!";
             wonBox.classList.add("hidden");
             retryMsg.textContent = "¡Ya ganaste todos los cupones disponibles! Revisa tu billetera en 'Mis Cupones'.";
             retryMsg.classList.remove("hidden");
             launchConfetti();
           } else {
-            const chosen = unowned[Math.floor(Math.random() * unowned.length)];
+            // Estadística aleatoria: 55% de probabilidad de ganar cupón al superar el reto
+            const wonCouponRoll = Math.random() < COUPON_WIN_CHANCE;
 
-            const newWonEntry = {
-              id: "won_" + Date.now(),
-              couponId: chosen.id || ("cp_" + Date.now()),
-              title: chosen.title,
-              desc: chosen.desc || "",
-              date: new Date().toLocaleDateString("es-MX", { day: "numeric", month: "short" }),
-              redeemed: false,
-              redeemedAt: null
-            };
+            if (!wonCouponRoll) {
+              const funMsg = NO_COUPON_FUN_MESSAGES[Math.floor(Math.random() * NO_COUPON_FUN_MESSAGES.length)];
+              document.getElementById("gameover-emoji").textContent = funMsg.emoji;
+              document.getElementById("gameover-title").textContent = funMsg.title;
+              wonBox.classList.add("hidden");
+              retryMsg.textContent = `${funMsg.body} (Hoy aún puedes ganar ${remainingDaily} ${remainingDaily === 1 ? "cupón" : "cupones"} más).`;
+              retryMsg.classList.remove("hidden");
+            } else {
+              const chosen = unowned[Math.floor(Math.random() * unowned.length)];
 
-            wonCoupons.unshift(newWonEntry);
-            saveWonCoupons();
-            consumeOneHeart();
-            updateWalletBadge();
+              const newWonEntry = {
+                id: "won_" + Date.now(),
+                couponId: chosen.id || ("cp_" + Date.now()),
+                title: chosen.title,
+                desc: chosen.desc || "",
+                date: new Date().toLocaleDateString("es-MX", { day: "numeric", month: "short" }),
+                dayKey: getTodayDateKey(),
+                redeemed: false,
+                redeemedAt: null
+              };
 
-            document.getElementById("gameover-emoji").textContent = "🏆🎉";
-            document.getElementById("gameover-title").textContent = "¡Felicidades, ganaste!";
-            document.getElementById("won-coupon-title").textContent = chosen.title;
-            document.getElementById("won-coupon-desc").textContent = chosen.desc || "Canjeable 1 sola vez con Marcos ❤️";
+              wonCoupons.unshift(newWonEntry);
+              saveWonCoupons();
+              updateWalletBadge();
 
-            wonBox.classList.remove("hidden");
-            retryMsg.classList.add("hidden");
-            launchConfetti();
+              const leftAfterWin = getRemainingDailyCoupons();
+              document.getElementById("gameover-emoji").textContent = "🏆🎉";
+              document.getElementById("gameover-title").textContent = "¡Felicidades, ganaste un cupón!";
+              document.getElementById("won-coupon-title").textContent = chosen.title;
+              document.getElementById("won-coupon-desc").textContent = chosen.desc || "Canjeable 1 sola vez con Marcos ❤️";
+              document.getElementById("won-coupon-daily-note").textContent =
+                `Guardado en "Mis Cupones" ✓ · Te ${leftAfterWin === 1 ? "queda" : "quedan"} ${leftAfterWin} por ganar hoy`;
+
+              wonBox.classList.remove("hidden");
+              retryMsg.classList.add("hidden");
+              launchConfetti();
+            }
           }
         }
       } else {
+        // Al NO ganar el minijuego se pierde 1 vida (se regenera en 1 hora)
+        consumeOneHeart();
+        const leftHearts = getAvailableHeartsCount();
+
         document.getElementById("gameover-emoji").textContent = "⛄❄️";
         document.getElementById("gameover-title").textContent = "¡Se acabó el tiempo!";
         wonBox.classList.add("hidden");
-        retryMsg.textContent = selectedGameMode === "memory"
-          ? `Debes encontrar todos los ${MEMORY_TOTAL_PAIRS} pares antes de los ${GAME_DURATION_SECONDS}s para ganar. ¡No perdiste ningún corazón ❤️!`
-          : `Necesitas ${target} puntos en ${GAME_DURATION_SECONDS}s para ganar un cupón. ¡No perdiste ningún corazón ❤️, inténtalo de nuevo!`;
+        const baseMsg = selectedGameMode === "memory"
+          ? `Debes encontrar todos los ${MEMORY_TOTAL_PAIRS} pares antes de los ${GAME_DURATION_SECONDS}s.`
+          : `Necesitas ${target} puntos en ${GAME_DURATION_SECONDS}s para ganar.`;
+        retryMsg.textContent = `${baseMsg} Perdiste 1 ❤️ (te ${leftHearts === 1 ? "queda" : "quedan"} ${leftHearts}/${MAX_HEARTS} y se regenera cada 1 hora).`;
         retryMsg.classList.remove("hidden");
       }
 
+      updateHeartsUI();
       document.getElementById("game-over-overlay").classList.remove("hidden");
     }
 
@@ -2164,7 +2354,7 @@
           <div class="py-8 text-center text-xs text-[#EFE6D8]/75 bg-[#260506]/60 rounded-2xl border border-dashed border-[#F6D37A]/25 p-4">
             <p class="text-3xl mb-2">⛄</p>
             <p class="font-bold text-[#EFE6D8] mb-1">Aún no tienes cupones</p>
-            <p>Toca al hombre de nieve en la esquina y supera alguno de los 3 minijuegos de ${GAME_DURATION_SECONDS}s para ganar tu primer cupón.</p>
+            <p>Toca al hombre de nieve en la esquina y supera alguno de los 3 minijuegos de ${GAME_DURATION_SECONDS}s para probar tu suerte y ganar cupones.</p>
           </div>
         `;
       } else {
